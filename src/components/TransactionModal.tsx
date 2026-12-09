@@ -11,7 +11,7 @@ import { formatCurrency } from '../utils/format';
 import { Transaction } from '../types';
 import { createSchemas, TransactionFormData } from '../schemas';
 import { CategoryType, CategoryName, getCategoriesByType, getCategoryNameFromDisplay, AccountType, TransactionType } from '../lib/enums';
-import { getAvailableBalance } from '../utils/accountBalance';
+import { getAvailableBalance, expenseDebitToValidate } from '../utils/accountBalance';
 import { useDefaultHousehold } from '../hooks/useDefaultHousehold';
 import { useAvailableAccounts, useAccounts, type Account as AccountWithPersonal } from '../hooks/api/useAccounts';
 import { useAuth } from '../context/AuthContext';
@@ -702,7 +702,8 @@ const TransactionModal = ({ transaction, onClose, defaultAccountId, defaultPaid,
             const isCreditCard = account.type === AccountType.CREDIT;
             if (!isCreditCard) {
               const availableBalance = getAvailableBalance(account);
-              if (data.amount > availableBalance) {
+              // Editing: the original amount already left this account (fdbk #211)
+              if (expenseDebitToValidate(data.amount, data.accountId, transaction) > availableBalance) {
                 showError(t.insufficientAvailableBalance);
                 return;
               }
@@ -915,6 +916,7 @@ const TransactionModal = ({ transaction, onClose, defaultAccountId, defaultPaid,
               disabled={readOnly}
               amountLocked={isEditingTransfer}
               householdId={householdId ?? undefined}
+              editingTransaction={transaction}
             />
 
             {transactionType === TransactionType.EXPENSE && isSharedHousehold && householdMembers && householdMembers.length > 1 && !readOnly && (
@@ -980,7 +982,7 @@ const TransactionModal = ({ transaction, onClose, defaultAccountId, defaultPaid,
                     disabled={readOnly}
                     className={`h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded ${readOnly ? 'cursor-not-allowed opacity-60' : ''}`}
                   />
-                  <label htmlFor="isRecurring" className="ml-2 block text-sm text-content cursor-pointer">
+                  <label htmlFor="isRecurring" className="ms-2 block text-sm text-content cursor-pointer">
                     {t.recurring}
                   </label>
                 </div>

@@ -232,6 +232,32 @@ export const OnboardingStep5Accounts = ({
                   </p>
                 )}
               </div>
+
+              {/* Dia de fechamento: sem ele toda fatura vira o mês do calendário (fdbk #221). */}
+              <div className="animate-fade-in-up animate-delay-500">
+                <label htmlFor="closingDay" className="block text-sm font-medium text-content-secondary mb-2">
+                  {t.closingDay}
+                </label>
+                <input
+                  id="closingDay"
+                  type="number"
+                  min="1"
+                  max="31"
+                  {...accountForm.register('closingDay', { valueAsNumber: true })}
+                  placeholder={t.exampleDay}
+                  className={`block w-full px-4 py-3 border rounded-lg shadow-sm bg-surface-elevated text-content focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200 hover:shadow-md ${
+                    accountForm.formState.errors.closingDay ? 'border-negative/60' : 'border-line'
+                  }`}
+                />
+                <p className="mt-2 text-xs text-gray-500">
+                  {t.closingDayHint}
+                </p>
+                {accountForm.formState.errors.closingDay && (
+                  <p className="mt-2 text-sm text-negative" role="alert">
+                    {accountForm.formState.errors.closingDay.message}
+                  </p>
+                )}
+              </div>
             </>
           )}
         </div>

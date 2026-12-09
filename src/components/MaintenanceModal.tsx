@@ -51,7 +51,7 @@ export const MaintenanceModal = ({ endTime }: MaintenanceModalProps) => {
             {/* Spinner circular animado */}
             <div className="h-20 w-20">
               <div className="absolute inset-0 rounded-full border-4 border-line"></div>
-              <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-primary-600 border-r-primary-600"></div>
+              <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-primary-600 border-e-primary-600"></div>
             </div>
             
             {/* Marca do Recta no centro */}

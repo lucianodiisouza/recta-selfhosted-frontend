@@ -107,9 +107,9 @@ export const VerificationModal = () => {
               className="w-full flex items-center justify-center py-3 px-4 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl transition-all duration-200 disabled:opacity-50 shadow-lg shadow-primary-500/20"
             >
               {loading ? (
-                <RefreshCw className="h-5 w-5 animate-spin mr-2" />
+                <RefreshCw className="h-5 w-5 animate-spin me-2" />
               ) : (
-                <Check className="h-5 w-5 mr-2" />
+                <Check className="h-5 w-5 me-2" />
               )}
               {t.confirmVerification}
             </button>
@@ -120,9 +120,9 @@ export const VerificationModal = () => {
               className="w-full flex items-center justify-center py-3 px-4 bg-surface-elevated border-2 border-gray-200 dark:border-gray-600 text-content-secondary font-semibold rounded-xl hover:bg-surface-sunken transition-all duration-200 disabled:opacity-50"
             >
               {resendLoading ? (
-                <RefreshCw className="h-5 w-5 animate-spin mr-2" />
+                <RefreshCw className="h-5 w-5 animate-spin me-2" />
               ) : (
-                <Send className="h-5 w-5 mr-2" />
+                <Send className="h-5 w-5 me-2" />
               )}
               {cooldown > 0 
                 ? t.resendCooldown.replace('{{seconds}}', cooldown.toString()) 
@@ -134,7 +134,7 @@ export const VerificationModal = () => {
                 onClick={handleLogout}
                 className="text-sm text-content-tertiary hover:text-red-600 dark:hover:text-red-400 flex items-center justify-center mx-auto transition-colors"
               >
-                <LogOut className="h-4 w-4 mr-2" />
+                <LogOut className="h-4 w-4 me-2" />
                 {t.logout}
               </button>
             </div>

@@ -151,7 +151,7 @@ const Login = () => {
           to="/home"
           className="inline-flex items-center text-content-secondary hover:text-content text-sm font-medium transition-colors duration-200"
         >
-          <ArrowLeft className="h-4 w-4 mr-2" />
+          <ArrowLeft className="h-4 w-4 me-2 rtl:-scale-x-100" />
           {t.loginBackToHome}
         </Link>
       </div>
@@ -234,7 +234,7 @@ const Login = () => {
                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
                 />
               </svg>
-              <span className="ml-2">{t.continueWithGoogle}</span>
+              <span className="ms-2">{t.continueWithGoogle}</span>
             </button>
           </div>
 

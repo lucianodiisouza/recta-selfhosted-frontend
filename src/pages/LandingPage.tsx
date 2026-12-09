@@ -16,6 +16,9 @@ import { useCurrency, CurrencyCode } from '../context/CurrencyContext';
 import { formatCurrency } from '../utils/format';
 import SelectCombobox from '../components/SelectCombobox';
 import RectaMark from '../components/RectaMark';
+import ImportSection from '../components/landing/ImportSection';
+import AiConnectorSection from '../components/landing/AiConnectorSection';
+import { useLandingStrings } from '../components/landing/strings';
 import { APP_STORE_URL, COMMUNITY_URL, GOOGLE_PLAY_URL, FEEDBACK_BOARD_URL, OTHER_APPS, SUPPORT_EMAIL } from '../constants/links';
 
 const LandingPage = () => {
@@ -23,6 +26,7 @@ const LandingPage = () => {
   const { currentUser } = useAuth();
   // Don't fetch user data on landing page - not needed and prevents unnecessary queries
   const { theme, toggleTheme } = useTheme();
+  const ls = useLandingStrings();
   const { baseCurrency, setBaseCurrency } = useCurrency();
   
   // Mapping of Locale to a default Currency for demo purposes
@@ -269,6 +273,13 @@ const LandingPage = () => {
               </div>
 
               <Link
+                to="/docs"
+                className="hidden md:inline text-sm font-medium text-ink/70 dark:text-paper/70 hover:text-ink dark:hover:text-paper transition-colors"
+                onClick={() => analyticsHelpers.logLandingNavClicked('docs')}
+              >
+                {ls('navDocs')}
+              </Link>
+              <Link
                 to={currentUser ? '/app' : '/login?action=login'}
                 className="rounded-full bg-ink text-paper dark:bg-paper dark:text-ink px-4 py-2 text-sm font-medium transition-transform duration-200 hover:scale-[1.03] active:scale-95"
                 onClick={() => analyticsHelpers.logLandingNavClicked(currentUser ? 'go_to_app' : 'login')}
@@ -290,7 +301,7 @@ const LandingPage = () => {
                 href={APP_STORE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-white dark:bg-ink-soft border border-ink/10 dark:border-white/10 pl-2 pr-3.5 py-1 text-sm font-medium mb-6 hover:border-brand-400 transition-colors"
+                className="inline-flex items-center gap-2 rounded-full bg-white dark:bg-ink-soft border border-ink/10 dark:border-white/10 ps-2 pe-3.5 py-1 text-sm font-medium mb-6 hover:border-brand-400 transition-colors"
                 onClick={() => analyticsHelpers.logLandingNavClicked('app_store_badge')}
               >
                 <span className="h-2 w-2 rounded-full bg-lime ring-4 ring-lime/30" aria-hidden="true" />
@@ -378,6 +389,10 @@ const LandingPage = () => {
             </div>
           </div>
         </section>
+
+        <ImportSection loggedIn={!!currentUser} />
+
+        <AiConnectorSection />
 
         {/* Widget Demo Section */}
         <section ref={widgetSectionRef} className="py-20 lg:py-24">
@@ -530,7 +545,7 @@ const LandingPage = () => {
         <section ref={ctaSectionRef} className="px-4 sm:px-6 lg:px-8 pb-20 lg:pb-24">
           <div className="relative max-w-6xl mx-auto overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-500 via-brand-600 to-brand-800 px-6 py-14 sm:px-12 sm:py-16 text-center">
             <RectaMark
-              className="absolute left-10 bottom-10 h-28 w-auto text-white hidden sm:block"
+              className="absolute start-10 bottom-10 h-28 w-auto text-white hidden sm:block"
               topColor="#FFFFFF"
               opacity={0.1}
             />
@@ -585,6 +600,8 @@ const LandingPage = () => {
             <li><a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className={footerLink}>App Store</a></li>
             <li><a href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer" className={footerLink}>Google Play</a></li>
             <li><Link to={currentUser ? '/app' : '/login'} className={footerLink}>{t.footerWebApp}</Link></li>
+            <li><Link to="/docs" className={footerLink}>{ls('navDocs')}</Link></li>
+            <li><Link to="/mcp" className={footerLink}>{ls('footerConnector')}</Link></li>
             <li><Link to="/support" className={footerLink}>{t.footerSupport}</Link></li>
             <li><a href={COMMUNITY_URL} target="_blank" rel="noopener noreferrer" className={footerLink}>{t.community}</a></li>
             <li><a href={FEEDBACK_BOARD_URL} target="_blank" rel="noopener noreferrer" className={footerLink}>{t.feedbackBoardNav}</a></li>
@@ -619,7 +636,7 @@ const LandingPage = () => {
           toggleTheme();
           analyticsHelpers.logLandingThemeToggled(theme === 'dark' ? 'light' : 'dark');
         }}
-        className="fixed bottom-6 right-6 z-50 p-3 bg-white dark:bg-ink-soft rounded-full shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-110 border border-ink/10 dark:border-white/10"
+        className="fixed bottom-6 end-6 z-50 p-3 bg-white dark:bg-ink-soft rounded-full shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-110 border border-ink/10 dark:border-white/10"
         aria-label="Toggle theme"
       >
         {theme === 'dark' ? (

@@ -41,7 +41,7 @@ export const CreditCardSelector = ({
           <button
             key={card.id}
             onClick={() => onSelectAccount(card.id || null)}
-            className={`w-full p-4 rounded-lg border-2 transition-all text-left ${
+            className={`w-full p-4 rounded-lg border-2 transition-all text-start ${
               isSelected
                 ? 'border-primary-500 bg-brand-soft dark:border-primary-400'
                 : 'border-line hover:border-gray-300 dark:hover:border-gray-600 bg-surface-elevated'

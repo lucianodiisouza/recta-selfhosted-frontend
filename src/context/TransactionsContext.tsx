@@ -6,6 +6,7 @@ import {
   useCreateTransaction,
   useUpdateTransaction,
   useDeleteTransaction,
+  useDeleteInstallments,
   useBatchCreateTransactions,
   useCreateTransfer,
   type Transaction as BackendTransaction,
@@ -234,6 +235,7 @@ const convertAccountFromBackend = (a: BackendAccount): Account => {
     closingDay: a.closingDay,
     bestDayOffset: a.bestDayOffset,
     linkedAccountId: a.linkedAccountId,
+    excludeFromTotal: a.excludeFromTotal === true,
     isPersonal: (a as any).isPersonal,
     accountOwnerId: (a as any).accountOwnerId || null,
   };
@@ -393,6 +395,7 @@ export const TransactionsProvider = ({ children }: TransactionsProviderProps) =>
   const createTransaction = useCreateTransaction();
   const updateTransaction = useUpdateTransaction();
   const deleteTransaction = useDeleteTransaction();
+  const deleteInstallments = useDeleteInstallments();
   const batchCreateTransactions = useBatchCreateTransactions();
   const createTransferMutation = useCreateTransfer();
   
@@ -547,6 +550,12 @@ export const TransactionsProvider = ({ children }: TransactionsProviderProps) =>
     await deleteTransaction.mutateAsync(id);
     analyticsHelpers.logTransactionDeleted();
   }, [deleteTransaction]);
+
+  // fdbk #234: the whole installment purchase (or this one and the next ones) in one request
+  const deleteInstallmentsFn = useCallback(async (transactionId: string, scope: 'all' | 'subsequent'): Promise<void> => {
+    await deleteInstallments.mutateAsync({ transactionId, scope });
+    analyticsHelpers.logTransactionDeleted();
+  }, [deleteInstallments]);
 
   // Category functions - Categories are now ENUMs, no CRUD operations needed
   // These functions are kept for backward compatibility but are no-ops
@@ -721,7 +730,11 @@ export const TransactionsProvider = ({ children }: TransactionsProviderProps) =>
       icon: account.icon,
       creditLimit: account.creditLimit,
       dueDay: account.dueDay,
+      // The backend requires a closing day for a card (fdbk #243: it was dropped here).
+      closingDay: account.closingDay,
       bestDayOffset: account.bestDayOffset,
+      linkedAccountId: account.linkedAccountId,
+      excludeFromTotal: account.excludeFromTotal,
     });
 
     // A conta criada retorna com o householdId (que pode ter sido criado pelo backend)
@@ -1019,6 +1032,7 @@ export const TransactionsProvider = ({ children }: TransactionsProviderProps) =>
     addTransaction,
     updateTransaction: updateTransactionFn,
     deleteTransaction: deleteTransactionFn,
+    deleteInstallments: deleteInstallmentsFn,
     addCategory,
     updateCategory: updateCategoryFn,
     deleteCategory: deleteCategoryFn,
@@ -1050,6 +1064,7 @@ export const TransactionsProvider = ({ children }: TransactionsProviderProps) =>
     addTransaction,
     updateTransactionFn,
     deleteTransactionFn,
+    deleteInstallmentsFn,
     addCategory,
     updateCategoryFn,
     deleteCategoryFn,

@@ -42,6 +42,18 @@ export const STATIC_PAGE_META: Record<string, PageMeta> = {
       'Tire suas dúvidas sobre o Recta, fale com a gente por e-mail ou na comunidade do Discord.',
     canonicalPath: '/support',
   },
+  '/mcp': {
+    title: 'Recta no Claude e no ChatGPT | Conector MCP',
+    description:
+      'Conecte o Recta ao Claude, ao ChatGPT e a outros assistentes de IA para consultar gastos, saldos e importar extratos conversando.',
+    canonicalPath: '/mcp',
+  },
+  '/docs': {
+    title: 'Documentação | Recta',
+    description:
+      'Como importar extratos (OFX, CSV, Excel, QIF, CAMT.053, MT940) e conectar o Recta ao Claude, ao ChatGPT e a outros assistentes via MCP.',
+    canonicalPath: '/docs',
+  },
 };
 
 /** /join/:code: shared in chats, so it gets its own card, but it is never indexed. */

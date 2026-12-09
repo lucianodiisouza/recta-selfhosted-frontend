@@ -57,7 +57,7 @@ export const MonthlyComparisonWidget = ({
             title={t.previousMonths}
             aria-label={t.previousMonths}
           >
-            <ChevronLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <ChevronLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4 rtl:-scale-x-100" />
           </button>
           <button
             onClick={onResetToCurrent}
@@ -78,7 +78,7 @@ export const MonthlyComparisonWidget = ({
             title={t.nextMonths}
             aria-label={t.nextMonths}
           >
-            <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 rtl:-scale-x-100" />
           </button>
         </div>
       </div>

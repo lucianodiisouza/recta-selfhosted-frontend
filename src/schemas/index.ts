@@ -139,6 +139,7 @@ export const createSchemas = (t: Translations) => {
       z.undefined(),
     ]).optional().transform((val) => val === null || val === undefined ? undefined : val),
     linkedAccountId: z.string().uuid().optional().nullable(),
+    excludeFromTotal: z.boolean().optional(),
   }).refine((data) => {
     // Se for cartão de crédito e tiver creditLimit definido, deve ser positivo
     if (data.type === AccountType.CREDIT && data.creditLimit !== undefined && data.creditLimit !== null && data.creditLimit <= 0) {
@@ -148,6 +149,10 @@ export const createSchemas = (t: Translations) => {
   }, {
     message: t.cardLimitMustBePositive,
     path: ['creditLimit'],
+  }).refine((data) => data.type !== AccountType.CREDIT || (data.closingDay !== undefined && !Number.isNaN(data.closingDay)), {
+    // Sem dia de fechamento, toda fatura virava o mês do calendário (fdbk #221).
+    message: t.closingDayRequired,
+    path: ['closingDay'],
   });
 
   // Savings Goal Schema
@@ -191,6 +196,7 @@ export const createSchemas = (t: Translations) => {
     balance: z.number().default(0).transform((val) => sanitizeNumber(val, 1e15)),
     creditLimit: z.number().positive(t.limitMustBePositive).optional().transform((val) => val !== undefined ? sanitizeNumber(val, 1e15) : undefined),
     dueDay: z.number().int().min(1, t.dueDayMin).max(31, t.dueDayMax).optional(),
+    closingDay: z.number().int().min(1, t.dueDayMin).max(31, t.dueDayMax).optional(),
   }).refine((data) => {
     // Se for cartão de crédito, limite é recomendado mas não obrigatório
     if (data.accountType === AccountType.CREDIT && data.creditLimit && data.creditLimit <= 0) {
@@ -200,6 +206,9 @@ export const createSchemas = (t: Translations) => {
   }, {
     message: t.cardLimitMustBePositive,
     path: ['creditLimit'],
+  }).refine((data) => data.accountType !== AccountType.CREDIT || (data.closingDay !== undefined && !Number.isNaN(data.closingDay)), {
+    message: t.closingDayRequired,
+    path: ['closingDay'],
   });
 
   const onboardingRecurringSchema = z.object({

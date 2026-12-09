@@ -163,7 +163,6 @@ export const DashboardWidgetConfig = ({ isOpen, onClose }: DashboardWidgetConfig
   const [hasChanges, setHasChanges] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [hoveredWidget, setHoveredWidget] = useState<WidgetId | null>(null);
   
   // Detectar tamanho da tela para mostrar previews
   const [screenWidth, setScreenWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1024);
@@ -356,13 +355,13 @@ export const DashboardWidgetConfig = ({ isOpen, onClose }: DashboardWidgetConfig
           {/* Search and View Controls */}
           <div className="px-6 py-4 border-b border-line flex items-center gap-4">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute start-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="text"
                 placeholder={t.searchWidgets || 'Buscar widgets...'}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-line rounded-md bg-surface-elevated text-content placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-full ps-10 pe-4 py-2 border border-line rounded-md bg-surface-elevated text-content placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
             </div>
             {canShowPreviews && (
@@ -407,12 +406,9 @@ export const DashboardWidgetConfig = ({ isOpen, onClose }: DashboardWidgetConfig
               <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
                 {filteredWidgets.map((widget, index) => {
                   const description = getWidgetDescriptions(t)[widget.id];
-                  const _isHovered = hoveredWidget === widget.id;
                   return (
                     <div
                       key={widget.id}
-                      onMouseEnter={() => setHoveredWidget(widget.id)}
-                      onMouseLeave={() => setHoveredWidget(null)}
                       className={`relative group border rounded-lg transition-all overflow-hidden ${
                         widget.enabled
                           ? 'border-line bg-surface-elevated hover:border-primary-300 dark:hover:border-primary-600 hover:shadow-lg'

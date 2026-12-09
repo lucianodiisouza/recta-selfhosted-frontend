@@ -7,7 +7,12 @@ interface InstallmentDeleteModalProps {
   isOpen: boolean;
   onClose: () => void;
   onDeleteOnly: () => void;
+  /** Every installment of the purchase, in one request (fdbk #234). */
   onDeleteAll: () => void;
+  /** This installment and the next ones. */
+  onDeleteSubsequent: () => void;
+  /** From the 2nd installment on, "this and the next ones" differs from "all". */
+  installmentNumber?: number;
 }
 
 const InstallmentDeleteModal = ({
@@ -15,6 +20,8 @@ const InstallmentDeleteModal = ({
   onClose,
   onDeleteOnly,
   onDeleteAll,
+  onDeleteSubsequent,
+  installmentNumber,
 }: InstallmentDeleteModalProps) => {
   const { t } = useI18n();
 
@@ -53,7 +60,7 @@ const InstallmentDeleteModal = ({
         <div className="relative w-full sm:w-[450px] max-w-lg p-6 bg-surface-elevated rounded-t-[28px] sm:rounded-2xl shadow-floating ring-1 ring-line-subtle animate-modal-panel">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center">
-              <div className="flex-shrink-0 bg-negative-soft rounded-full p-2 mr-3">
+              <div className="flex-shrink-0 bg-negative-soft rounded-full p-2 me-3">
                 <AlertTriangle className="h-6 w-6 text-negative" />
               </div>
               <h3 className="text-xl font-bold text-content">
@@ -87,12 +94,32 @@ const InstallmentDeleteModal = ({
                 <div className="p-2 rounded-lg bg-negative-soft text-negative-on-soft group-hover:scale-110 transition-transform">
                   <Layers className="h-5 w-5" />
                 </div>
-                <div className="text-left">
-                  <div className="font-bold text-content">{t.deleteAllSubsequentInstallments}</div>
-                  <div className="text-xs text-content-tertiary">{t.deleteAllSubsequentHint}</div>
+                <div className="text-start">
+                  <div className="font-bold text-content">{t.deleteAllInstallments}</div>
+                  <div className="text-xs text-content-tertiary">{t.deleteAllInstallmentsHint}</div>
                 </div>
               </div>
             </button>
+
+            {(installmentNumber ?? 1) > 1 && (
+              <button
+                onClick={() => {
+                  onDeleteSubsequent();
+                  onClose();
+                }}
+                className="w-full flex items-center justify-between p-4 border border-line hover:bg-surface-sunken rounded-xl transition-all group"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-negative-soft text-negative-on-soft group-hover:scale-110 transition-transform">
+                    <Layers className="h-5 w-5" />
+                  </div>
+                  <div className="text-start">
+                    <div className="font-bold text-content">{t.deleteAllSubsequentInstallments}</div>
+                    <div className="text-xs text-content-tertiary">{t.deleteAllSubsequentHint}</div>
+                  </div>
+                </div>
+              </button>
+            )}
 
             <button
               onClick={() => {
@@ -105,7 +132,7 @@ const InstallmentDeleteModal = ({
                 <div className="p-2 rounded-lg bg-surface-sunken text-content-secondary group-hover:scale-110 transition-transform">
                   <Trash2 className="h-5 w-5" />
                 </div>
-                <div className="text-left">
+                <div className="text-start">
                   <div className="font-bold text-content">{t.deleteOnlyThisInstallment}</div>
                   <div className="text-xs text-content-tertiary">{t.deleteOnlyThisHint}</div>
                 </div>

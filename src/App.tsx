@@ -28,6 +28,7 @@ import { postLoginPath } from './utils/pendingJoin';
 const LandingPage = lazy(() => import('./pages/LandingPage'));
 const Login = lazy(() => import('./pages/Login'));
 const JoinHousehold = lazy(() => import('./pages/JoinHousehold'));
+const OAuthAuthorize = lazy(() => import('./pages/OAuthAuthorize'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 // Design system catalog, development builds only.
 const UiGallery = import.meta.env.DEV ? lazy(() => import('./pages/dev/UiGallery')) : null;
@@ -39,9 +40,13 @@ const Accounts = lazy(() => import('./pages/Accounts'));
 const SavingsGoals = lazy(() => import('./pages/SavingsGoals'));
 const CreditCards = lazy(() => import('./pages/CreditCards'));
 const Settings = lazy(() => import('./pages/Settings'));
+const Plan = lazy(() => import('./pages/Plan'));
+const ImportStatement = lazy(() => import('./pages/ImportStatement'));
 const TermsOfService = lazy(() => import('./pages/TermsOfService'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const Support = lazy(() => import('./pages/Support'));
+const McpHelp = lazy(() => import('./pages/McpHelp'));
+const Docs = lazy(() => import('./pages/Docs'));
 
 interface PrivateRouteProps {
   children: ReactNode;
@@ -193,6 +198,8 @@ function AppRoutes() {
           <Routes>
           <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
           <Route path="/join/:code" element={<JoinHousehold />} />
+          {/* Consent screen for AI assistants (remote MCP). Handles the signed-out case itself. */}
+          <Route path="/oauth/authorize" element={<OAuthAuthorize />} />
           {/* Landing page route - always accessible, even when logged in */}
           <Route path="/home" element={<LandingPage />} />
           <Route path="/" element={<LandingRoute />} />
@@ -200,6 +207,8 @@ function AppRoutes() {
           <Route path="/terms" element={<TermsOfService />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/support" element={<Support />} />
+          <Route path="/mcp" element={<McpHelp />} />
+          <Route path="/docs" element={<Docs />} />
           {/* Legacy route redirects - redirect old routes to new /app/* routes (preserves query strings) */}
           <Route path="/transactions" element={<LegacyRouteRedirect to="/app/transactions" />} />
           <Route path="/budgets" element={<LegacyRouteRedirect to="/app/budgets" />} />
@@ -230,6 +239,8 @@ function AppRoutes() {
             <Route path="goals" element={<SavingsGoals />} />
             <Route path="reports" element={<Reports />} />
             <Route path="settings" element={<Settings />} />
+            <Route path="plan" element={<Plan />} />
+            <Route path="import" element={<ImportStatement />} />
             {UiGallery && <Route path="dev/ui" element={<UiGallery />} />}
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
@@ -243,7 +254,7 @@ function AppRoutes() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Router>
+      <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <AuthProvider>
           <AppLockProvider>
             <ThemeProvider>

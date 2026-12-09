@@ -86,7 +86,7 @@ export const TransactionFilters = ({
                   <Filter className="h-4 w-4" />
                   {t.filters || t.filter || 'Filtros'}
                   {hasNonSearchFilters && (
-                    <span className="ml-1 inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 text-xs font-medium text-white bg-brand-fill rounded-full">
+                    <span className="ms-1 inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 text-xs font-medium text-white bg-brand-fill rounded-full">
                       •
                     </span>
                   )}

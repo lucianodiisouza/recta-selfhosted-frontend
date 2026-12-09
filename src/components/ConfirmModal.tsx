@@ -88,7 +88,7 @@ const ConfirmModal = ({
         <div className="relative w-full sm:w-96 max-w-md p-6 bg-surface-elevated rounded-t-[28px] sm:rounded-2xl shadow-floating ring-1 ring-line-subtle animate-modal-panel">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center">
-              <AlertTriangle className={`h-5 w-5 ${styles.icon} mr-3`} />
+              <AlertTriangle className={`h-5 w-5 ${styles.icon} me-3`} />
               <h3 className="font-rounded text-lg font-semibold text-content">
                 {title}
               </h3>

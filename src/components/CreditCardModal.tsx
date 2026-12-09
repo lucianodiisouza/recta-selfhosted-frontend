@@ -38,6 +38,7 @@ interface CreditCardFormData {
   creditLimit?: number;
   availableLimit?: number;
   dueDay?: number;
+  closingDay?: number;
   bestDayOffset?: number;
 }
 
@@ -92,14 +93,26 @@ export const CreditCardModal = ({ account, onClose }: CreditCardModalProps) => {
     setIsSharingAccount(isAccountShared);
   }, [isAccountShared]);
 
+  // An empty number input gives NaN: treat it as "not filled" so optional fields stay optional.
+  const optionalNumber = (schema: z.ZodNumber) => z.preprocess(
+    (val) => (typeof val === 'number' && Number.isNaN(val) ? undefined : val),
+    schema.optional(),
+  );
+
   const creditCardSchema = z.object({
     name: z.string().min(1, t.nameRequired).max(100, t.nameTooLong),
     color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, t.invalidColor),
-    balance: z.number().optional(),
-    creditLimit: z.number().positive(t.cardLimitMustBePositive).optional(),
-    availableLimit: z.number().min(0, t.availableLimitNegative).optional(),
-    dueDay: z.number().int().min(1, t.dueDayMin).max(31, t.dueDayMax).optional(),
-    bestDayOffset: z.number().int().min(1).max(30).optional(),
+    balance: optionalNumber(z.number()),
+    creditLimit: optionalNumber(z.number().positive(t.cardLimitMustBePositive)),
+    availableLimit: optionalNumber(z.number().min(0, t.availableLimitNegative)),
+    dueDay: optionalNumber(z.number().int().min(1, t.dueDayMin).max(31, t.dueDayMax)),
+    closingDay: optionalNumber(z.number().int().min(1, t.dueDayMin).max(31, t.dueDayMax)),
+    bestDayOffset: optionalNumber(z.number().int().min(1).max(30)),
+  }).refine((data) => data.closingDay !== undefined || (!!account && !account.closingDay), {
+    // The backend requires a closing day for a new card and won't clear one (fdbk #221, #243).
+    // Older cards without one can still be edited.
+    message: t.closingDayRequired,
+    path: ['closingDay'],
   });
 
   const form = useForm<CreditCardFormData>({
@@ -110,6 +123,7 @@ export const CreditCardModal = ({ account, onClose }: CreditCardModalProps) => {
       balance: 0,
       creditLimit: undefined,
       dueDay: undefined,
+      closingDay: undefined,
       bestDayOffset: 10,
     },
   });
@@ -125,6 +139,7 @@ export const CreditCardModal = ({ account, onClose }: CreditCardModalProps) => {
         creditLimit: account.creditLimit || undefined,
         availableLimit: originalAvailableLimit,
         dueDay: account.dueDay || undefined,
+        closingDay: account.closingDay || undefined,
         bestDayOffset: account.bestDayOffset ?? 10,
       });
       creditLimitMask.setValue(account.creditLimit || 0);
@@ -136,6 +151,7 @@ export const CreditCardModal = ({ account, onClose }: CreditCardModalProps) => {
         balance: 0,
         creditLimit: undefined,
         dueDay: undefined,
+        closingDay: undefined,
         bestDayOffset: 10,
       });
       creditLimitMask.setValue(0);
@@ -175,6 +191,7 @@ export const CreditCardModal = ({ account, onClose }: CreditCardModalProps) => {
           creditLimit: data.creditLimit,
           ...(sendAvailableLimit ? { availableLimit: data.availableLimit } : {}),
           dueDay: data.dueDay,
+          ...(data.closingDay !== undefined ? { closingDay: data.closingDay } : {}),
           bestDayOffset: data.bestDayOffset,
         });
         
@@ -209,6 +226,7 @@ export const CreditCardModal = ({ account, onClose }: CreditCardModalProps) => {
           balance: data.balance || 0,
           creditLimit: data.creditLimit,
           dueDay: data.dueDay,
+          closingDay: data.closingDay,
           bestDayOffset: data.bestDayOffset ?? 10,
         } as Omit<Account, 'id' | 'userId'>);
         analyticsHelpers.logCreditCardCreated();

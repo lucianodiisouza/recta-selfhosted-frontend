@@ -15,6 +15,7 @@ import { useDefaultHousehold } from '../hooks/useDefaultHousehold';
 import { useHouseholds } from '../hooks/api/useHouseholds';
 import { useUpdateSharedAccountIds, useHouseholdMembers } from '../hooks/api/useHouseholds';
 import { useAuthUser } from '../hooks/api/useAuth';
+import { Switch } from './ui/Switch';
 import {
   AccountModalHeader,
   AccountBasicFields,
@@ -113,6 +114,7 @@ export const AccountModal = ({ account, onClose, defaultType = AccountType.CHECK
       dueDay: undefined,
       closingDay: undefined,
       linkedAccountId: undefined,
+      excludeFromTotal: false,
     },
   });
 
@@ -130,6 +132,7 @@ export const AccountModal = ({ account, onClose, defaultType = AccountType.CHECK
         dueDay: account.dueDay || undefined,
         closingDay: account.closingDay || undefined,
         linkedAccountId: account.linkedAccountId || undefined,
+        excludeFromTotal: account.excludeFromTotal === true,
       });
       currencyMask.setValue(account.balance || 0);
       creditLimitMask.setValue(account.creditLimit || 0);
@@ -143,6 +146,7 @@ export const AccountModal = ({ account, onClose, defaultType = AccountType.CHECK
         dueDay: undefined,
         closingDay: undefined,
         linkedAccountId: undefined,
+        excludeFromTotal: false,
       });
       currencyMask.setValue(0);
       creditLimitMask.setValue(0);
@@ -167,9 +171,14 @@ export const AccountModal = ({ account, onClose, defaultType = AccountType.CHECK
             // Campos específicos de cartão de crédito podem ser editados
             ...(account.type === AccountType.CREDIT && {
               closingDay: data.closingDay,
+              // Vencimento também é editável (antes a edição nunca o enviava).
+              ...(data.dueDay !== undefined && !Number.isNaN(data.dueDay) && { dueDay: data.dueDay }),
               linkedAccountId: data.linkedAccountId || null,
             }),
-            // Não enviar type, balance, creditLimit ou dueDay na edição
+            ...(account.type !== AccountType.CREDIT && {
+              excludeFromTotal: data.excludeFromTotal === true,
+            }),
+            // Não enviar type, balance ou creditLimit na edição
           }
         : {
             name: data.name,
@@ -182,6 +191,9 @@ export const AccountModal = ({ account, onClose, defaultType = AccountType.CHECK
               dueDay: data.dueDay,
               closingDay: data.closingDay,
               linkedAccountId: data.linkedAccountId || undefined,
+            }),
+            ...(data.type !== AccountType.CREDIT && {
+              excludeFromTotal: data.excludeFromTotal === true,
             }),
           };
           
@@ -310,6 +322,21 @@ export const AccountModal = ({ account, onClose, defaultType = AccountType.CHECK
                 className="block w-full h-10 p-1 border border-line rounded-md bg-surface-elevated"
               />
             </div>
+
+            {/* Fora do saldo total (fdbk #207): reserva de emergência etc. Cartão não entra. */}
+            {(account ? account.type !== AccountType.CREDIT : watch('type') !== AccountType.CREDIT) && (
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm text-content">{t.excludeFromTotal}</p>
+                  <p className="text-xs text-content-tertiary">{t.excludeFromTotalHint}</p>
+                </div>
+                <Switch
+                  checked={watch('excludeFromTotal') === true}
+                  label={t.excludeFromTotal}
+                  onChange={(on) => setValue('excludeFromTotal', on, { shouldDirty: true })}
+                />
+              </div>
+            )}
 
             {/* Opção para compartilhar conta com household compartilhada */}
             {account && isInPersonalHousehold && sharedHousehold && (

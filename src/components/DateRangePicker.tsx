@@ -249,7 +249,7 @@ export const DateRangePicker = ({ value, onChange, presets = ['thisMonth', 'last
               if (!disabled) clearRange();
             }}
             disabled={disabled}
-            className={`ml-2 text-gray-400 ${disabled ? 'cursor-not-allowed opacity-50' : 'hover:text-content-secondary'}`}
+            className={`ms-2 text-gray-400 ${disabled ? 'cursor-not-allowed opacity-50' : 'hover:text-content-secondary'}`}
           >
             <X className="h-4 w-4" />
           </button>
@@ -265,7 +265,7 @@ export const DateRangePicker = ({ value, onChange, presets = ['thisMonth', 'last
                   key={preset}
                   type="button"
                   onClick={() => handlePresetClick(preset)}
-                  className={`w-full text-left px-3 py-2 rounded-md text-sm transition-colors ${
+                  className={`w-full text-start px-3 py-2 rounded-md text-sm transition-colors ${
                     selectedPreset === preset
                       ? 'bg-brand-soft text-primary-700 dark:text-primary-300'
                       : 'text-content-secondary hover:bg-surface-sunken'

@@ -26,7 +26,6 @@ export const FixedVsVariableWidget = ({ selectedMonth, blurNumbers = false }: Fi
     // Filtrar apenas transações de despesas (não receitas)
     const expenses = monthTransactions.filter(t => {
       if (t.type !== TransactionType.EXPENSE) return false;
-      if (t.type === TransactionType.TRANSFER || t.type === TransactionType.ALLOCATION) return false;
       // Compras no cartão contam; o pagamento da fatura não (fdbk #170)
       return !isInvoicePayment(t);
     });

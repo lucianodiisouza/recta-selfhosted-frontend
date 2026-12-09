@@ -123,7 +123,7 @@ export function HouseholdSelector({ collapsed = false }: HouseholdSelectorProps)
                 onClick={() => setIsDropdownOpen(false)}
               />
               <div 
-                className="absolute z-[60] left-full ml-2 bottom-full mb-2 w-64 bg-surface-elevated border border-line-subtle rounded-lg max-h-[calc(100vh-200px)] overflow-y-auto"
+                className="absolute z-[60] start-full ms-2 bottom-full mb-2 w-64 bg-surface-elevated border border-line-subtle rounded-lg max-h-[calc(100vh-200px)] overflow-y-auto"
                 onClick={(e) => {
                   e.stopPropagation();
                 }}
@@ -145,7 +145,7 @@ export function HouseholdSelector({ collapsed = false }: HouseholdSelectorProps)
                             e.stopPropagation();
                             handleHouseholdChange(household.id);
                           }}
-                          className={`w-full text-left px-3 py-2.5 text-sm rounded-md transition-colors cursor-pointer relative z-50 my-1 ${
+                          className={`w-full text-start px-3 py-2.5 text-sm rounded-md transition-colors cursor-pointer relative z-50 my-1 ${
                             household.id === currentHouseholdId
                               ? 'bg-surface-elevated text-brand font-light border border-primary-500 dark:border-primary-500'
                               : 'text-content hover:bg-surface-sunken font-light'
@@ -154,7 +154,7 @@ export function HouseholdSelector({ collapsed = false }: HouseholdSelectorProps)
                           <div className="flex items-center justify-between">
                             <span className="truncate">{household.name || `Household ${household.id?.slice(0, 8) || 'N/A'}`}</span>
                             {household.id === currentHouseholdId && (
-                              <span className="ml-2 text-xs text-brand flex-shrink-0">✓</span>
+                              <span className="ms-2 text-xs text-brand flex-shrink-0">✓</span>
                             )}
                           </div>
                         </button>
@@ -174,7 +174,7 @@ export function HouseholdSelector({ collapsed = false }: HouseholdSelectorProps)
                       return (
                         <div key={household.id} className="group relative z-50">
                           <div
-                            className={`w-full text-left px-3 py-2.5 text-sm rounded-md transition-colors cursor-pointer relative z-50 my-1 flex items-center justify-between ${
+                            className={`w-full text-start px-3 py-2.5 text-sm rounded-md transition-colors cursor-pointer relative z-50 my-1 flex items-center justify-between ${
                               household.id === currentHouseholdId
                                 ? 'bg-surface-elevated text-brand font-light border border-primary-500 dark:border-primary-500'
                                 : 'text-content hover:bg-surface-sunken font-light'
@@ -186,12 +186,12 @@ export function HouseholdSelector({ collapsed = false }: HouseholdSelectorProps)
                                 e.stopPropagation();
                                 handleHouseholdChange(household.id);
                               }}
-                              className="flex items-center space-x-2 min-w-0 flex-1 text-left"
+                              className="flex items-center space-x-2 min-w-0 flex-1 text-start"
                             >
                               <Users className="h-3 w-3 flex-shrink-0" />
                               <span className="truncate">{household.name || `Household ${household.id?.slice(0, 8) || 'N/A'}`}</span>
                             </button>
-                            <div className="flex items-center space-x-1 flex-shrink-0 ml-2">
+                            <div className="flex items-center space-x-1 flex-shrink-0 ms-2">
                               {household.id === currentHouseholdId && (
                                 <span className="text-xs text-brand">✓</span>
                               )}
@@ -226,7 +226,7 @@ export function HouseholdSelector({ collapsed = false }: HouseholdSelectorProps)
                       }}
                       className="w-full flex items-center justify-center px-3 py-2 text-sm font-light text-brand hover:opacity-70 transition-opacity rounded-md"
                     >
-                      <Plus className="h-4 w-4 mr-2" />
+                      <Plus className="h-4 w-4 me-2" />
                       {t.createSharedHousehold}
                     </button>
                   </div>
@@ -301,7 +301,7 @@ export function HouseholdSelector({ collapsed = false }: HouseholdSelectorProps)
                           e.stopPropagation();
                           handleHouseholdChange(household.id);
                         }}
-                        className={`w-full text-left px-3 py-2.5 text-sm rounded-md transition-colors cursor-pointer relative z-50 my-1 ${
+                        className={`w-full text-start px-3 py-2.5 text-sm rounded-md transition-colors cursor-pointer relative z-50 my-1 ${
                           household.id === currentHouseholdId
                             ? 'bg-surface-elevated text-brand font-light border border-primary-500 dark:border-primary-500'
                             : 'text-content hover:bg-surface-sunken font-light'
@@ -310,7 +310,7 @@ export function HouseholdSelector({ collapsed = false }: HouseholdSelectorProps)
                         <div className="flex items-center justify-between">
                           <span className="truncate">{household.name || `Household ${household.id?.slice(0, 8) || 'N/A'}`}</span>
                           {household.id === currentHouseholdId && (
-                            <span className="ml-2 text-xs text-brand flex-shrink-0">✓</span>
+                            <span className="ms-2 text-xs text-brand flex-shrink-0">✓</span>
                           )}
                         </div>
                       </button>
@@ -330,7 +330,7 @@ export function HouseholdSelector({ collapsed = false }: HouseholdSelectorProps)
                     return (
                       <div key={household.id} className="group relative z-50">
                         <div
-                          className={`w-full text-left px-3 py-2.5 text-sm rounded-md transition-colors cursor-pointer relative z-50 my-1 flex items-center justify-between ${
+                          className={`w-full text-start px-3 py-2.5 text-sm rounded-md transition-colors cursor-pointer relative z-50 my-1 flex items-center justify-between ${
                             household.id === currentHouseholdId
                               ? 'bg-surface-elevated text-brand font-light border border-primary-500 dark:border-primary-500'
                               : 'text-content hover:bg-surface-sunken font-light'
@@ -342,12 +342,12 @@ export function HouseholdSelector({ collapsed = false }: HouseholdSelectorProps)
                               e.stopPropagation();
                               handleHouseholdChange(household.id);
                             }}
-                            className="flex items-center space-x-2 min-w-0 flex-1 text-left"
+                            className="flex items-center space-x-2 min-w-0 flex-1 text-start"
                           >
                             <Users className="h-3 w-3 flex-shrink-0" />
                             <span className="truncate">{household.name || `Household ${household.id?.slice(0, 8) || 'N/A'}`}</span>
                           </button>
-                          <div className="flex items-center space-x-1 flex-shrink-0 ml-2">
+                          <div className="flex items-center space-x-1 flex-shrink-0 ms-2">
                             {household.id === currentHouseholdId && (
                               <span className="text-xs text-brand">✓</span>
                             )}
@@ -383,7 +383,7 @@ export function HouseholdSelector({ collapsed = false }: HouseholdSelectorProps)
                     }}
                     className="w-full flex items-center justify-center px-3 py-2 text-sm font-light text-brand hover:opacity-70 transition-opacity rounded-md"
                   >
-                    <Plus className="h-4 w-4 mr-2" />
+                    <Plus className="h-4 w-4 me-2" />
                     {t.createSharedHousehold}
                   </button>
                 </div>

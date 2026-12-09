@@ -32,7 +32,7 @@ export const AccountSharingSection = ({
     return (
       <div className="mb-6 p-4 border border-info/25 rounded-lg">
         <div className="flex items-start">
-          <Info className="h-5 w-5 text-info mr-3 mt-0.5 flex-shrink-0" />
+          <Info className="h-5 w-5 text-info me-3 mt-0.5 flex-shrink-0" />
           <div className="flex-1">
             <p className="text-sm font-medium text-info mb-1">
               {t.sharePersonalAccounts}
@@ -50,7 +50,7 @@ export const AccountSharingSection = ({
     return (
       <div className="mb-6 p-4 border border-info/25 rounded-lg">
         <div className="flex items-start">
-          <Info className="h-5 w-5 text-info mr-3 mt-0.5 flex-shrink-0" />
+          <Info className="h-5 w-5 text-info me-3 mt-0.5 flex-shrink-0" />
           <div className="flex-1">
             <p className="text-sm font-medium text-info mb-1">
               {t.sharePersonalAccounts}
@@ -68,7 +68,7 @@ export const AccountSharingSection = ({
     <div className="mb-6">
       <div className="flex items-center justify-between mb-3">
         <h4 className="text-sm font-medium text-content-secondary flex items-center">
-          <Wallet className="h-4 w-4 mr-2 text-brand" />
+          <Wallet className="h-4 w-4 me-2 text-brand" />
           {t.sharePersonalAccounts}
         </h4>
       </div>
@@ -92,7 +92,7 @@ export const AccountSharingSection = ({
             type="button"
             id="allowAllPersonalAccounts"
             onClick={() => onTogglePersonalAccountAccess(!allowPersonalAccountAccess)}
-            className={`ml-4 relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 ${
+            className={`ms-4 relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 ${
               allowPersonalAccountAccess ? 'bg-primary-600' : 'bg-gray-200 dark:bg-gray-700'
             }`}
             role="switch"
@@ -100,7 +100,7 @@ export const AccountSharingSection = ({
           >
             <span
               className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                allowPersonalAccountAccess ? 'translate-x-5' : 'translate-x-0'
+                allowPersonalAccountAccess ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-0'
               }`}
             />
           </button>
@@ -116,12 +116,12 @@ export const AccountSharingSection = ({
           >
             <input
               type="checkbox"
-              checked={selectedAccountIds.includes(account.id)}
-              onChange={() => onToggleAccountSelection(account.id)}
+              checked={!!account.id && selectedAccountIds.includes(account.id)}
+              onChange={() => account.id && onToggleAccountSelection(account.id)}
               disabled={allowPersonalAccountAccess}
               className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-line-subtle rounded"
             />
-            <div className="ml-3 flex-1">
+            <div className="ms-3 flex-1">
               <p className="text-sm font-light text-content">
                 {account.name}
               </p>

@@ -48,11 +48,20 @@ input[type="month"] {
 
   .switch-input::before {
     content: '';
-    @apply absolute left-[2px] top-[2px] h-[27px] w-[27px] rounded-full bg-white shadow-md transition-transform duration-200 motion-reduce:transition-none;
+    @apply absolute start-[2px] top-[2px] h-[27px] w-[27px] rounded-full bg-white shadow-md transition-transform duration-200 motion-reduce:transition-none;
   }
 
   .switch-input:checked::before {
     transform: translateX(20px);
+  }
+
+  [dir='rtl'] .switch-input:checked::before {
+    transform: translateX(-20px);
+  }
+
+  /* space-x-* uses physical margins; flip them in RTL so gaps stay between the children. */
+  [dir='rtl'] [class*='space-x-'] > :not([hidden]) ~ :not([hidden]) {
+    --tw-space-x-reverse: 1;
   }
 
   /* Section title inside a card (iOS Typography.title3). */

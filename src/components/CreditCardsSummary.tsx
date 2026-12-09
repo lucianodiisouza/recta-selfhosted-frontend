@@ -64,7 +64,7 @@ export const CreditCardsSummary = () => {
             {/* Parte usada (vermelha/laranja) */}
             {summary.totalUsed > 0 && (
               <div
-                className={`absolute left-0 top-0 h-full transition-all duration-500 ${
+                className={`absolute start-0 top-0 h-full transition-all duration-500 ${
                   summary.usagePercent > 90
                     ? "bg-negative"
                     : summary.usagePercent > 70
@@ -72,7 +72,7 @@ export const CreditCardsSummary = () => {
                     : "bg-yellow-500"
                 } ${
                   summary.totalAvailable > 0 && summary.usagePercent < 100
-                    ? "rounded-l-full"
+                    ? "rounded-s-full"
                     : "rounded-full"
                 }`}
                 style={{
@@ -84,9 +84,9 @@ export const CreditCardsSummary = () => {
             {/* Parte disponível (verde) */}
             {summary.totalAvailable > 0 && (
               <div
-                className={`absolute right-0 top-0 h-full bg-positive transition-all duration-500 ${
+                className={`absolute end-0 top-0 h-full bg-positive transition-all duration-500 ${
                   summary.totalUsed > 0 && summary.usagePercent > 0 && summary.usagePercent < 100
-                    ? "rounded-r-full"
+                    ? "rounded-e-full"
                     : "rounded-full"
                 }`}
                 style={{

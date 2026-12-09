@@ -87,7 +87,7 @@ const DeleteUserAccountModal = ({
         <div className="relative w-full sm:w-[500px] max-w-md p-6 bg-surface-elevated rounded-t-[28px] sm:rounded-2xl shadow-floating ring-1 ring-line-subtle animate-modal-panel">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center">
-              <div className="flex-shrink-0 bg-negative-soft rounded-full p-2 mr-3">
+              <div className="flex-shrink-0 bg-negative-soft rounded-full p-2 me-3">
                 <AlertTriangle className="h-5 w-5 text-negative" />
               </div>
               <h3 className="text-lg font-medium text-content">

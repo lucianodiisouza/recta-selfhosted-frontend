@@ -1,4 +1,5 @@
-import { Account } from '../types';
+import { Account, Transaction } from '../types';
+import { TransactionType } from '../lib/enums';
 
 /**
  * Calculate account balances - SINGLE SOURCE OF TRUTH
@@ -83,6 +84,28 @@ export function getDisplayBalance(account: Account | null | undefined): number {
 export function getAvailableBalance(account: Account | null | undefined): number {
   const balances = getAccountBalance(account);
   return balances.availableBalance;
+}
+
+/**
+ * What a paid expense still has to take out of the account (fdbk #211). When editing an
+ * expense that was already paid from this same account, its amount already left the balance:
+ * only the increase needs to fit, and a category/description/date change needs nothing. A new
+ * expense, a previously pending one or one moved from another account needs its full amount.
+ */
+export function expenseDebitToValidate(
+  amount: number,
+  accountId: string,
+  original?: Pick<Transaction, 'id' | 'amount' | 'type' | 'paid' | 'accountId' | 'isSplit'> | null
+): number {
+  const alreadyDebited =
+    original?.id &&
+    original.type === TransactionType.EXPENSE &&
+    original.paid !== false &&
+    !original.isSplit &&
+    original.accountId === accountId
+      ? Math.abs(Number(original.amount) || 0)
+      : 0;
+  return amount - alreadyDebited;
 }
 
 /**

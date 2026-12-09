@@ -119,7 +119,7 @@ const AppLockSettings = () => {
   return (
     <div className="surface-card p-4 sm:p-6 mb-4 sm:mb-6">
       <h2 className="card-title mb-4 flex items-center">
-        <ShieldCheck className="h-5 w-5 mr-2" aria-hidden="true" />
+        <ShieldCheck className="h-5 w-5 me-2" aria-hidden="true" />
         {t.appLockTitle}
       </h2>
 

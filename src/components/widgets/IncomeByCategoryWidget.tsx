@@ -155,7 +155,7 @@ export const IncomeByCategoryWidget = ({
                   {resolveCategoryName(cat.name)}
                 </span>
               </div>
-              <div className="flex items-center gap-2 ml-2">
+              <div className="flex items-center gap-2 ms-2">
                 <span className={`text-sm font-rounded font-semibold tabular-nums text-content ${blurNumbers ? 'demo-blur' : ''}`}>
                   {blurNumbers ? '••••' : formatCurrency(cat.value, baseCurrency)}
                 </span>

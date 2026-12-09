@@ -26,7 +26,7 @@ export const CalendarHeader = ({
         onClick={onPreviousMonth}
         className="p-1 hover:bg-surface-sunken rounded"
       >
-        <ChevronLeft className="h-5 w-5" />
+        <ChevronLeft className="h-5 w-5 rtl:-scale-x-100" />
       </button>
       <div className="flex items-center gap-2">
         <h3 className="text-sm font-semibold text-content">
@@ -45,7 +45,7 @@ export const CalendarHeader = ({
         onClick={onNextMonth}
         className="p-1 hover:bg-surface-sunken rounded"
       >
-        <ChevronRight className="h-5 w-5" />
+        <ChevronRight className="h-5 w-5 rtl:-scale-x-100" />
       </button>
     </div>
   );

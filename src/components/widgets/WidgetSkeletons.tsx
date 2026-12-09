@@ -14,12 +14,12 @@ export const CreditCardsSkeleton = () => (
     <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-1/4 mb-4 animate-pulse"></div>
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {[1, 2, 3].map((i) => (
-        <div key={i} className="surface-card p-5 border-l-4 border-line">
+        <div key={i} className="surface-card p-5 border-s-4 border-line">
           <div className="animate-pulse">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center">
                 <div className="w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded-lg"></div>
-                <div className="ml-2">
+                <div className="ms-2">
                   <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-24 mb-1"></div>
                   <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-16"></div>
                 </div>

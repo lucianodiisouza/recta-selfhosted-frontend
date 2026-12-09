@@ -48,6 +48,8 @@ interface DashboardWidgetsRendererProps {
   t: Record<string, string>;
 }
 
+const noop = () => {};
+
 export const DashboardWidgetsRenderer = ({
   widgetId,
   loading,
@@ -57,20 +59,20 @@ export const DashboardWidgetsRenderer = ({
   accountBalances,
   trend,
   forecast,
-  totalProjectedBalance,
-  totalAvailableBalance,
+  totalProjectedBalance = 0,
+  totalAvailableBalance = 0,
   balanceEvolution,
   monthlyComparison,
-  canGoBack,
-  canGoForward,
-  onPreviousMonths,
-  onNextMonths,
-  onResetToCurrent,
-  incomeChange,
-  expenseChange,
-  balanceChange,
-  totalIncome,
-  totalExpense,
+  canGoBack = false,
+  canGoForward = false,
+  onPreviousMonths = noop,
+  onNextMonths = noop,
+  onResetToCurrent = noop,
+  incomeChange = 0,
+  expenseChange = 0,
+  balanceChange = 0,
+  totalIncome = 0,
+  totalExpense = 0,
   categoryData,
   t: _t,
 }: DashboardWidgetsRendererProps) => {

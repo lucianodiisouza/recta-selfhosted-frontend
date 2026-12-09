@@ -104,17 +104,17 @@ export const HouseholdInviteNotificationCard = ({
           <div className="flex items-center space-x-2 mt-2 flex-wrap">
             {cancelledByInviter ? (
               <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-200 text-gray-700 dark:bg-gray-600 dark:text-gray-300">
-                <XCircle className="h-3 w-3 mr-1" />
+                <XCircle className="h-3 w-3 me-1" />
                 {t.inviteRemoved}
               </span>
             ) : acceptedByMe ? (
               <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-200 text-green-800 dark:bg-green-800/50 dark:text-green-200">
-                <Check className="h-3 w-3 mr-1" />
+                <Check className="h-3 w-3 me-1" />
                 {t.inviteAccepted}
               </span>
             ) : isResolvedOther ? (
               <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-200 text-gray-700 dark:bg-gray-600 dark:text-gray-300">
-                <Check className="h-3 w-3 mr-1" />
+                <Check className="h-3 w-3 me-1" />
                 {t.inviteResolved}
               </span>
             ) : !isClickable ? (
@@ -123,13 +123,13 @@ export const HouseholdInviteNotificationCard = ({
               </span>
             ) : isExpired ? (
               <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-200 text-red-800 dark:bg-red-800/50 dark:text-red-200">
-                <Clock className="h-3 w-3 mr-1" />
+                <Clock className="h-3 w-3 me-1" />
                 Expirado
               </span>
             ) : (
               <>
                 <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-200 text-yellow-800 dark:bg-yellow-800/50 dark:text-yellow-200">
-                  <Hourglass className="h-3 w-3 mr-1" />
+                  <Hourglass className="h-3 w-3 me-1" />
                   Pendente
                 </span>
                 {expiresIn && (
@@ -156,7 +156,7 @@ export const HouseholdInviteNotificationCard = ({
                 disabled
                 className="flex-1 flex items-center justify-center px-3 py-1.5 text-xs font-medium text-white bg-green-600 dark:bg-green-700 rounded-lg opacity-90 cursor-default"
               >
-                <Check className="h-3 w-3 mr-1" />
+                <Check className="h-3 w-3 me-1" />
                 {t.inviteAccepted}
               </button>
             </div>
@@ -169,7 +169,7 @@ export const HouseholdInviteNotificationCard = ({
                 disabled={isAccepting}
                 className="flex-1 flex items-center justify-center px-3 py-1.5 text-xs font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
-                <Check className="h-3 w-3 mr-1" />
+                <Check className="h-3 w-3 me-1" />
                 Aceitar
               </button>
               <button
@@ -178,7 +178,7 @@ export const HouseholdInviteNotificationCard = ({
                 disabled={isRejecting}
                 className="flex-1 flex items-center justify-center px-3 py-1.5 text-xs font-medium text-content-secondary bg-gray-200 dark:bg-gray-600 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
-                <XCircle className="h-3 w-3 mr-1" />
+                <XCircle className="h-3 w-3 me-1" />
                 Rejeitar
               </button>
             </div>

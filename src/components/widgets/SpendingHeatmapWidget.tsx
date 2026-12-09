@@ -225,7 +225,7 @@ export const SpendingHeatmapWidget = ({
             }`}
             aria-label={t.previousMonth}
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" />
           </button>
           
           <div className="text-xs text-content-secondary font-medium min-w-[80px] text-center">
@@ -242,7 +242,7 @@ export const SpendingHeatmapWidget = ({
             }`}
             aria-label={t.nextMonth}
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
           </button>
         </div>
       </div>
@@ -330,7 +330,7 @@ export const SpendingHeatmapWidget = ({
                         </div>
                         {/* Seta do tooltip */}
                         <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-full">
-                          <div className="w-0 h-0 border-l-[6px] border-r-[6px] border-t-[6px] border-transparent border-t-gray-900 dark:border-t-gray-100"></div>
+                          <div className="w-0 h-0 border-s-[6px] border-e-[6px] border-t-[6px] border-transparent border-t-gray-900 dark:border-t-gray-100"></div>
                         </div>
                       </div>
                     )}

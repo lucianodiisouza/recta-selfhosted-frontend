@@ -180,7 +180,7 @@ export const SummaryCards = ({
 /** Big faded Equilíbrio mark in the corner of the balance card, like the marketing banners. */
 const RectaMarkWatermark = () => (
   <RectaMark
-    className="pointer-events-none absolute right-6 bottom-6 h-24 w-auto text-white"
+    className="pointer-events-none absolute end-6 bottom-6 h-24 w-auto text-white"
     topColor="#FFFFFF"
     opacity={0.1}
   />

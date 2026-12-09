@@ -139,6 +139,8 @@ export interface Translations {
   previousBalanceTooltip: string;
   deleteAllSubsequentInstallments: string;
   deleteAllSubsequentHint: string;
+  deleteAllInstallments: string;
+  deleteAllInstallmentsHint: string;
   installmentDeleteTitle: string;
   installmentDeleteMessage: string;
   deleteOnlyThisInstallment: string;
@@ -345,6 +347,11 @@ export interface Translations {
   initialDebt: string;
   startsNegative: string;
   startsNegativeHint: string;
+  excludeFromTotal: string;
+  excludeFromTotalHint: string;
+  expectedByMonth: string;
+  expectedIn: string;
+  expectedOut: string;
   cardLimit: string;
   dayOfMonth: string;
   
@@ -725,6 +732,9 @@ export interface Translations {
   invalidColor: string;
   limitMustBePositive: string;
   cardLimitMustBePositive: string;
+  closingDayRequired: string;
+  closingDayMissing: string;
+  closingDayMissingAction: string;
   availableLimitToday: string;
   availableLimitTodayHint: string;
   availableLimitNegative: string;
@@ -922,6 +932,23 @@ export interface Translations {
   
   // What's New Modal
   whatsNewTitle: string;
+  whatsNewV07Intro: string;
+  whatsNewV07HealthTitle: string;
+  whatsNewV07Health1: string;
+  whatsNewV07Health2: string;
+  whatsNewV07Health3: string;
+  whatsNewV07PlanTitle: string;
+  whatsNewV07Plan1: string;
+  whatsNewV07Plan2: string;
+  whatsNewV07Plan3: string;
+  whatsNewV07AiTitle: string;
+  whatsNewV07AiText: string;
+  whatsNewV07AiCta: string;
+  whatsNewV07MoreTitle: string;
+  whatsNewV07More1: string;
+  whatsNewV07More2: string;
+  whatsNewV07More3: string;
+  whatsNewV07More4: string;
   whatsNewV06Intro: string;
   whatsNewV06LookTitle: string;
   whatsNewV06Look1: string;
@@ -1260,6 +1287,94 @@ export interface Translations {
   appLockTooManyAttempts: string;
   appLockForgotPin: string;
   appLockForgotPinHint: string;
+
+  // OAuth consent for AI assistants (/oauth/authorize)
+  oauthHeading: string;
+  oauthTitle: string;
+  oauthRedirectNote: string;
+  oauthCanTitle: string;
+  oauthScopeReadTitle: string;
+  oauthScopeReadDesc: string;
+  oauthScopeWriteTitle: string;
+  oauthScopeWriteDesc: string;
+  oauthReadOnlyLabel: string;
+  oauthReadOnlyHint: string;
+  oauthAccountLabel: string;
+  oauthSwitchAccount: string;
+  oauthAllow: string;
+  oauthTrustNote: string;
+  oauthRevokeNote: string;
+  oauthRedirecting: string;
+  oauthErrorTitle: string;
+  oauthErrorInvalidRequest: string;
+  oauthErrorInvalidClient: string;
+  oauthErrorInvalidRedirect: string;
+  oauthErrorInvalidScope: string;
+  oauthErrorEmailNotVerified: string;
+  oauthErrorUnavailable: string;
+  oauthErrorGeneric: string;
+  oauthSubmitError: string;
+  oauthRetry: string;
+  oauthGoToApp: string;
+
+  // Settings > Integrations (remote MCP)
+  mcpSettingsTitle: string;
+  mcpSettingsDescription: string;
+  mcpConnectorUrlLabel: string;
+  mcpCopy: string;
+  mcpCopied: string;
+  mcpStepsClaudeTitle: string;
+  mcpStepsClaude: string;
+  mcpStepsChatGptTitle: string;
+  mcpStepsChatGpt: string;
+  mcpConnectionsTitle: string;
+  mcpConnectionsEmpty: string;
+  mcpConnectionsError: string;
+  mcpScopeRead: string;
+  mcpScopeReadWrite: string;
+  mcpConnectedOn: string;
+  mcpLastUsed: string;
+  mcpNeverUsed: string;
+  mcpDisconnect: string;
+  mcpDisconnectTitle: string;
+  mcpDisconnectMessage: string;
+  mcpDisconnected: string;
+  mcpDisconnectError: string;
+  mcpHelpLink: string;
+
+  // Public help page /mcp
+  mcpHelpBack: string;
+  mcpHelpEyebrow: string;
+  mcpHelpTitle: string;
+  mcpHelpLead: string;
+  mcpHelpWhatTitle: string;
+  mcpHelpWhatBody: string;
+  mcpHelpClaudeTitle: string;
+  mcpHelpClaudeStep1: string;
+  mcpHelpClaudeStep2: string;
+  mcpHelpClaudeStep3: string;
+  mcpHelpClaudeNote: string;
+  mcpHelpChatGptTitle: string;
+  mcpHelpChatGptStep1: string;
+  mcpHelpChatGptStep2: string;
+  mcpHelpChatGptStep3: string;
+  mcpHelpChatGptNote: string;
+  mcpHelpOtherTitle: string;
+  mcpHelpOtherBody: string;
+  mcpHelpExamplesTitle: string;
+  mcpHelpExample1: string;
+  mcpHelpExample2: string;
+  mcpHelpExample3: string;
+  mcpHelpExample4: string;
+  mcpHelpPrivacyTitle: string;
+  mcpHelpPrivacy1: string;
+  mcpHelpPrivacy2: string;
+  mcpHelpPrivacy3: string;
+  mcpHelpPrivacy4: string;
+  mcpHelpPrivacyLink: string;
+  mcpHelpDisconnectTitle: string;
+  mcpHelpDisconnectBody: string;
+  mcpHelpOpenSettings: string;
 }
 
 // Note: Some language files may have missing translations. We cast through `unknown`
@@ -1299,21 +1414,7 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({ children }) => {
       return saved as Locale;
     }
 
-    // 2. Tenta inferir pelo Fuso Horário (Localização aproximada sem pedir permissão)
-    try {
-      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      if (timezone.includes('Sao_Paulo') || timezone.includes('Brasilia') || timezone.includes('Recife') || timezone.includes('Fortaleza')) return 'pt-BR';
-      if (timezone.includes('Europe/Madrid') || timezone.includes('America/Mexico_City') || timezone.includes('America/Argentina') || timezone.includes('America/Bogota') || timezone.includes('America/Santiago')) return 'es-ES';
-      if (timezone.includes('Paris') || timezone.includes('Brussels') || timezone.includes('Montreal') || timezone.includes('Zurich')) return 'fr-FR';
-      if (timezone.includes('Tokyo')) return 'ja-JP';
-      if (timezone.includes('Moscow')) return 'ru-RU';
-      if (timezone.includes('Shanghai') || timezone.includes('Hong_Kong') || timezone.includes('Taipei')) return 'zh-CN';
-      if (timezone.includes('Riyadh') || timezone.includes('Dubai') || timezone.includes('Cairo') || timezone.includes('Casablanca')) return 'ar-SA';
-    } catch (e) {
-      // Silenciosamente falha se o navegador não suportar
-    }
-
-    // 3. Tenta as linguagens do navegador
+    // 2. Idiomas do navegador primeiro: são a escolha explícita da pessoa (fdbk #205)
     if (typeof navigator !== 'undefined') {
       const browserLanguages = navigator.languages || [navigator.language];
       for (const lang of browserLanguages) {
@@ -1326,6 +1427,20 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({ children }) => {
         if (lang.startsWith('zh')) return 'zh-CN';
         if (lang.startsWith('en')) return 'en-US';
       }
+    }
+
+    // 3. Fuso horário só quando nenhum idioma do navegador é suportado
+    try {
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (timezone.includes('Sao_Paulo') || timezone.includes('Brasilia') || timezone.includes('Recife') || timezone.includes('Fortaleza')) return 'pt-BR';
+      if (timezone.includes('Europe/Madrid') || timezone.includes('America/Mexico_City') || timezone.includes('America/Argentina') || timezone.includes('America/Bogota') || timezone.includes('America/Santiago')) return 'es-ES';
+      if (timezone.includes('Paris') || timezone.includes('Brussels') || timezone.includes('Montreal') || timezone.includes('Zurich')) return 'fr-FR';
+      if (timezone.includes('Tokyo')) return 'ja-JP';
+      if (timezone.includes('Moscow')) return 'ru-RU';
+      if (timezone.includes('Shanghai') || timezone.includes('Hong_Kong') || timezone.includes('Taipei')) return 'zh-CN';
+      if (timezone.includes('Riyadh') || timezone.includes('Dubai') || timezone.includes('Cairo') || timezone.includes('Casablanca')) return 'ar-SA';
+    } catch (e) {
+      // Silenciosamente falha se o navegador não suportar
     }
 
     // 4. Fallback para pt-BR
@@ -1371,28 +1486,21 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({ children }) => {
     setIsInitialized(true);
   }, [currentUser, user, userLoading, locale]);
 
-  // Salvar no backend quando mudar (mas não durante o carregamento inicial ou quando vier do backend)
-  useEffect(() => {
-    if (!isInitialized || !currentUser || userLoading || isUpdatingFromBackend.current) return;
-    
-    // Não salvar se o valor não mudou desde a última vez que salvamos
-    if (lastSavedLocale.current === locale) return;
-
-    const timeoutId = setTimeout(() => {
-      if (!isUpdatingFromBackend.current && lastSavedLocale.current !== locale) {
-        lastSavedLocale.current = locale;
-        updatePreferencesRef.current.mutate({ locale });
-      }
-    }, 500); // Aumentar delay para evitar múltiplas chamadas
-
-    return () => clearTimeout(timeoutId);
-  }, [locale, currentUser, isInitialized, userLoading]);
+  // O idioma só vai para a conta quando a pessoa escolhe (setLocale). O detectado fica neste
+  // navegador, para não espalhar um palpite para os apps (fdbk #205).
 
   // Salvar no localStorage sempre que o idioma mudar (para todos os usuários)
   useEffect(() => {
     if (locale) {
       localStorage.setItem('locale', locale);
     }
+  }, [locale]);
+
+  // Direção e idioma do documento: árabe é RTL; o resto é LTR.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.lang = locale;
+    root.dir = locale === 'ar-SA' ? 'rtl' : 'ltr';
   }, [locale]);
 
   const setLocale = useCallback((newLocale: Locale) => {

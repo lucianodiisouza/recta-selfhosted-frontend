@@ -1,4 +1,3 @@
-export { AccountBalanceCard } from './AccountBalanceCard';
 // Re-export existing components
 export { AccountSelector } from './AccountSelector';
 export { AccountSidebar } from './AccountSidebar';

@@ -78,7 +78,7 @@ export function InvitesModal({ isOpen, onClose, selectedInviteId }: InvitesModal
         />
 
         {/* Modal */}
-        <div className="inline-block align-bottom bg-surface-elevated rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
+        <div className="inline-block align-bottom bg-surface-elevated rounded-lg text-start overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
           <div className="bg-surface-elevated px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-medium text-content">
@@ -100,7 +100,7 @@ export function InvitesModal({ isOpen, onClose, selectedInviteId }: InvitesModal
                 {pendingInvites.length > 0 && (
                   <div>
                     <h4 className="text-sm font-semibold text-content mb-3 flex items-center">
-                      <Clock className="h-4 w-4 mr-2 text-yellow-500" />
+                      <Clock className="h-4 w-4 me-2 text-yellow-500" />
                       {t.invitesPending} ({pendingInvites.length})
                     </h4>
                     <div className="space-y-3">
@@ -144,7 +144,7 @@ export function InvitesModal({ isOpen, onClose, selectedInviteId }: InvitesModal
                                   disabled={acceptInvite.isPending}
                                   className="flex-1 flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
-                                  <Check className="h-4 w-4 mr-2" />
+                                  <Check className="h-4 w-4 me-2" />
                                   {t.accept}
                                 </button>
                                 <button
@@ -152,7 +152,7 @@ export function InvitesModal({ isOpen, onClose, selectedInviteId }: InvitesModal
                                   disabled={rejectInvite.isPending}
                                   className="flex-1 flex items-center justify-center px-4 py-2 text-sm font-medium text-content-secondary bg-gray-200 dark:bg-gray-600 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-500 disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
-                                  <XCircle className="h-4 w-4 mr-2" />
+                                  <XCircle className="h-4 w-4 me-2" />
                                   {t.reject}
                                 </button>
                               </div>
@@ -168,7 +168,7 @@ export function InvitesModal({ isOpen, onClose, selectedInviteId }: InvitesModal
                 {acceptedInvites.length > 0 && (
                   <div>
                     <h4 className="text-sm font-semibold text-content mb-3 flex items-center">
-                      <Check className="h-4 w-4 mr-2 text-positive" />
+                      <Check className="h-4 w-4 me-2 text-positive" />
                       {t.invitesAccepted} ({acceptedInvites.length})
                     </h4>
                     <div className="space-y-2">
@@ -193,7 +193,7 @@ export function InvitesModal({ isOpen, onClose, selectedInviteId }: InvitesModal
                 {rejectedInvites.length > 0 && (
                   <div>
                     <h4 className="text-sm font-semibold text-content mb-3 flex items-center">
-                      <XCircle className="h-4 w-4 mr-2 text-negative" />
+                      <XCircle className="h-4 w-4 me-2 text-negative" />
                       {t.invitesRejected} ({rejectedInvites.length})
                     </h4>
                     <div className="space-y-2">

@@ -26,10 +26,11 @@ import {
 } from 'lucide-react';
 import TransactionModal from '../components/TransactionModal';
 import ConfirmModal from '../components/ConfirmModal';
+import InstallmentDeleteModal from '../components/InstallmentDeleteModal';
 import { Transaction } from '../types';
 import { PageButton } from '../components/PageButton';
-import { CategoryName, getCategoryIconName, getCategoryDisplayName, TransactionType } from '../lib/enums';
-import { TransactionFilters, TransactionList, ProjectedTransactionModal } from '../components/transactions';
+import { CategoryName, getCategoryIconName, getCategoryDisplayName, TransactionType, type CustomCategoryInfo } from '../lib/enums';
+import { TransactionFilters, TransactionList, ProjectedTransactionModal, ProjectedMonthlySummary } from '../components/transactions';
 
 // Helper function to get icon component for category (supports enum or CUSTOM:uuid)
 const getCategoryIcon = (categoryName: string | undefined, customCategories?: { id: string; name: string; icon?: string | null }[]) => {
@@ -46,9 +47,11 @@ const getCategoryIcon = (categoryName: string | undefined, customCategories?: { 
 };
 
 const Transactions = () => {
-  const { exportToCSV, accounts, deleteTransaction, updateTransaction, customCategories } = useTransactionsContext();
+  const { exportToCSV, accounts, deleteTransaction, deleteInstallments, updateTransaction, customCategories } = useTransactionsContext();
   const { baseCurrency } = useCurrency();
   const { t, locale } = useI18n();
+  // Same lookup shape the category helpers expect (see TransactionsContext)
+  const translations = t as unknown as Record<string, string>;
   const { registerHandler, unregisterHandler } = useCommandMenu();
   const { householdId, household } = useDefaultHousehold();
   const { success: showSuccess, error: showError } = useToastContext();
@@ -161,7 +164,7 @@ const Transactions = () => {
   const transactions = useMemo(() => {
     if (!transactionsData?.data) return [];
     return transactionsData.data
-      .map((t: { id: string; description: string; amount: number | string; categoryName?: string; type?: string; date: string | Date; paid: boolean; accountId?: string; fromAccountId?: string; toAccountId?: string; relatedEntityId?: string; recurringTransactionId?: string; attachmentUrl?: string; installmentId?: string; installmentNumber?: number; totalInstallments?: number; notes?: string; isSplit?: boolean; splits?: Array<{ userId: string; amount: number | string; accountId?: string }> }) => {
+      .map((t: { id: string; description: string; amount: number | string; categoryName?: string; type?: string; date: string | Date; paid: boolean; accountId?: string; fromAccountId?: string; toAccountId?: string; relatedEntityId?: string; recurringTransactionId?: string; attachmentUrl?: string; installmentId?: string; installmentNumber?: number; totalInstallments?: number; notes?: string; isSplit?: boolean; splits?: Array<{ userId: string; amount: number | string; accountId?: string }> }): Transaction | null => {
         // Check if it's a transfer or allocation - these should not appear in income/expense calculations
         if (t.type === 'TRANSFER' || t.type === 'ALLOCATION') {
           // Parse and validate date
@@ -189,7 +192,7 @@ const Transactions = () => {
             description: t.description,
             amount: typeof t.amount === 'string' ? parseFloat(t.amount) : Number(t.amount),
             type: t.type === 'TRANSFER' ? TransactionType.TRANSFER : TransactionType.ALLOCATION,
-            category: getCategoryDisplayName(categoryName as string, t as Record<string, string>, customCategories),
+            category: getCategoryDisplayName(categoryName as string, translations, customCategories as CustomCategoryInfo[]),
             categoryName: categoryName as string,
             date: parsedDate,
             paid: t.paid,
@@ -237,7 +240,7 @@ const Transactions = () => {
           description: t.description,
           amount: typeof t.amount === 'string' ? parseFloat(t.amount) : Number(t.amount),
           type: transactionType,
-          category: getCategoryDisplayName(catName, t as Record<string, string>, customCategories),
+          category: getCategoryDisplayName(catName, translations, customCategories as CustomCategoryInfo[]),
           categoryName: catName,
           date: parsedDate,
           paid: t.paid,
@@ -260,7 +263,7 @@ const Transactions = () => {
         };
       })
       .filter((t): t is Transaction => t !== null);
-  }, [transactionsData, customCategories]);
+  }, [transactionsData, customCategories, translations]);
   
   const loading = transactionsLoading;
   
@@ -325,6 +328,7 @@ const Transactions = () => {
       setSearchParams({}, { replace: true });
     }
   };
+  const [installmentDeleteTarget, setInstallmentDeleteTarget] = useState<Transaction | null>(null);
   const [confirmModal, setConfirmModal] = useState<{ isOpen: boolean; transactionId: string | null }>({
     isOpen: false,
     transactionId: null,
@@ -619,7 +623,18 @@ const Transactions = () => {
     if (transaction && isTransactionSharedAndUserParticipated(transaction)) {
       return; // Do nothing - menu should be disabled, but add safety check
     }
+    // fdbk #234: an installment asks whether to delete only it or the whole purchase
+    if (transaction?.installmentId) {
+      setInstallmentDeleteTarget(transaction);
+      return;
+    }
     setConfirmModal({ isOpen: true, transactionId: id });
+  };
+
+  const handleDeleteInstallments = async (scope: 'all' | 'subsequent'): Promise<void> => {
+    if (installmentDeleteTarget?.id) {
+      await deleteInstallments(installmentDeleteTarget.id, scope);
+    }
   };
 
   const handleConfirmDelete = async (): Promise<void> => {
@@ -823,7 +838,7 @@ const Transactions = () => {
         onPaidFilterChange={setPaidFilter}
         activeTab={activeTab}
         householdId={householdId ?? undefined}
-        t={t}
+        t={translations}
         locale={locale}
         onClearFilters={() => {
           setSearchInput('');
@@ -844,6 +859,11 @@ const Transactions = () => {
           <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-info" aria-hidden="true" />
           <p>{filteredTransactions.length === 0 ? t.projectedOnlyNotice : t.projectedNotice}</p>
         </div>
+      )}
+
+      {/* Previsto por mês (fdbk #209): soma a mesma lista filtrada que a aba mostra */}
+      {!loading && visibleProjections.length > 0 && (
+        <ProjectedMonthlySummary projections={visibleProjections} baseCurrency={baseCurrency} />
       )}
 
       {/* Lista de transações */}
@@ -882,7 +902,7 @@ const Transactions = () => {
           totalCount={transactionsData?.pagination?.total}
           currentCount={transactions.length}
           onLoadMore={handleLoadMore}
-          t={t}
+          t={translations}
         />
       )}
 
@@ -922,6 +942,17 @@ const Transactions = () => {
         title={t.delete}
         message={`${t.delete} ${t.transaction?.toLowerCase() || t.transactions.toLowerCase()}?`}
         variant="danger"
+      />
+
+      <InstallmentDeleteModal
+        isOpen={installmentDeleteTarget !== null}
+        onClose={() => setInstallmentDeleteTarget(null)}
+        onDeleteOnly={() => {
+          if (installmentDeleteTarget?.id) void deleteTransaction(installmentDeleteTarget.id);
+        }}
+        onDeleteAll={() => void handleDeleteInstallments('all')}
+        onDeleteSubsequent={() => void handleDeleteInstallments('subsequent')}
+        installmentNumber={installmentDeleteTarget?.installmentNumber}
       />
     </div>
   );

@@ -38,6 +38,7 @@ import { useBudgetAlerts } from '../hooks/useBudgetAlerts';
 import { MonthlyRecapModal, useMonthlyRecapCheck } from '../components/MonthlyRecap';
 import { useDefaultHousehold } from '../hooks/useDefaultHousehold';
 import { useCommandMenu } from '../context/CommandMenuContext';
+import { FinancialHealthSection } from '../components/health/FinancialHealthSection';
 
 const Dashboard = () => {
   const { loading } = useTransactions();
@@ -299,7 +300,7 @@ const Dashboard = () => {
         totalIncome={totalIncome}
         totalExpense={totalExpense}
         categoryData={categoryData}
-        t={t}
+        t={t as unknown as Record<string, string>}
       />
     );
   };
@@ -346,9 +347,12 @@ const Dashboard = () => {
           onPeriodFilter={handlePeriodFilter}
           onBackToCurrentMonth={handleBackToCurrentMonth}
           isCurrentMonth={isCurrentMonth}
-          t={t}
+          t={t as unknown as Record<string, string>}
         />
       </div>
+
+      {/* "Como você está": free to spend, projected balance and insights (current month only) */}
+      {isCurrentMonth && <FinancialHealthSection householdId={householdId} />}
 
       <BudgetAlerts budgetAlerts={budgetAlerts} blurNumbers={isBlurred} />
 

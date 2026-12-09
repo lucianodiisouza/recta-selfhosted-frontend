@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Sparkles, CheckCircle2, Palette, MousePointerClick, Smartphone } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { X, Sparkles, CheckCircle2, HeartPulse, FileUp, Bot, ListChecks, ArrowRight, Smartphone, type LucideIcon } from 'lucide-react';
+import { MCP_ENABLED } from '../config/mcp';
 import { APP_STORE_URL, GOOGLE_PLAY_URL } from '../constants/links';
 import { useI18n } from '../context/I18nContext';
 import { analyticsHelpers } from '../utils/analytics';
@@ -12,7 +14,7 @@ interface WhatsNewModalProps {
 
 // Versioned dismissal key: bump the suffix whenever the modal content changes
 // so the modal reappears once per user for the new release.
-export const WHATS_NEW_DISMISSED_KEY = 'whatsNewModalDismissed_v0.6.0';
+export const WHATS_NEW_DISMISSED_KEY = 'whatsNewModalDismissed_v0.7.0';
 
 /** Apple logo (for the Apple sign-in and App Store items). */
 const AppleGlyph = ({ className }: { className?: string }) => (
@@ -28,8 +30,29 @@ const PlayGlyph = ({ className }: { className?: string }) => (
   </svg>
 );
 
+/** One titled list of changes. */
+const Section = ({ icon: Icon, tint, title, items }: { icon: LucideIcon; tint: string; title: string; items: string[] }) => (
+  <section className="rounded-xl bg-surface-sunken/70 p-4">
+    <div className="flex items-center gap-3 mb-3">
+      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${tint}`}>
+        <Icon className="h-5 w-5" aria-hidden="true" />
+      </span>
+      <h3 className="font-rounded text-base font-semibold text-content">{title}</h3>
+    </div>
+    <ul className="space-y-2 text-sm text-content-secondary">
+      {items.map((item) => (
+        <li key={item} className="flex items-start gap-2">
+          <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-positive" aria-hidden="true" />
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+);
+
 export const WhatsNewModal = ({ isOpen, onClose }: WhatsNewModalProps) => {
   const { t } = useI18n();
+  const navigate = useNavigate();
   const [isUnderstood, setIsUnderstood] = useState(false);
   const [hasScrolledToEnd, setHasScrolledToEnd] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -97,6 +120,14 @@ export const WhatsNewModal = ({ isOpen, onClose }: WhatsNewModalProps) => {
     onClose();
   };
 
+  /** The AI card's button: counts as reading the release and goes to Ajustes > Integrações. */
+  const openIntegrations = () => {
+    analyticsHelpers.logWhatsNewModalClosed(hasScrolledToEnd, isUnderstood);
+    localStorage.setItem(WHATS_NEW_DISMISSED_KEY, 'true');
+    onClose();
+    navigate('/app/settings#integrations');
+  };
+
   const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.target === e.currentTarget && (!isUnderstood || !hasScrolledToEnd)) {
       return; // Não permite fechar clicando no backdrop sem marcar o checkbox e rolar até o final
@@ -147,70 +178,72 @@ export const WhatsNewModal = ({ isOpen, onClose }: WhatsNewModalProps) => {
           className="overflow-y-auto flex-1 p-6 space-y-6"
         >
           <div className="space-y-4">
-            <p className="text-[15px] leading-relaxed text-content-secondary">{t.whatsNewV06Intro}</p>
+            <p className="text-[15px] leading-relaxed text-content-secondary">{t.whatsNewV07Intro}</p>
 
             {[
-              { icon: Palette, tint: 'bg-brand-soft text-brand-on-soft', title: t.whatsNewV06LookTitle, items: [t.whatsNewV06Look1, t.whatsNewV06Look2, t.whatsNewV06Look3] },
-              { icon: MousePointerClick, tint: 'bg-info/10 text-info', title: t.whatsNewV06EasierTitle, items: [t.whatsNewV06Easier1, t.whatsNewV06Easier2, t.whatsNewV06Easier3, t.whatsNewV06Easier4] },
+              { icon: HeartPulse, tint: 'bg-positive/10 text-positive', title: t.whatsNewV07HealthTitle, items: [t.whatsNewV07Health1, t.whatsNewV07Health2, t.whatsNewV07Health3] },
+              { icon: FileUp, tint: 'bg-brand-soft text-brand-on-soft', title: t.whatsNewV07PlanTitle, items: [t.whatsNewV07Plan1, t.whatsNewV07Plan2, t.whatsNewV07Plan3] },
             ].map(({ icon: Icon, tint, title, items }) => (
-              <section key={title} className="rounded-xl bg-surface-sunken/70 p-4">
-                <div className="flex items-center gap-3 mb-3">
-                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${tint}`}>
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <h3 className="font-rounded text-base font-semibold text-content">{title}</h3>
-                </div>
-                <ul className="space-y-2 text-sm text-content-secondary">
-                  {items.map((item) => (
-                    <li key={item} className="flex items-start gap-2">
-                      <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-positive" aria-hidden="true" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+              <Section key={title} icon={Icon} tint={tint} title={title} items={items} />
             ))}
 
-            {/* Login com Apple */}
-            <section className="flex items-start gap-3 rounded-xl bg-surface-sunken/70 p-4">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-black text-white dark:bg-white dark:text-black">
-                <AppleGlyph className="h-5 w-5" />
-              </span>
-              <div>
-                <h3 className="font-rounded text-base font-semibold text-content mb-1">{t.whatsNewV06AppleTitle}</h3>
-                <p className="text-sm text-content-secondary leading-relaxed">{t.whatsNewV06AppleText}</p>
-              </div>
-            </section>
-
-            {/* Recta no iPhone */}
-            <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#6D4CFF] to-[#4A2EE0] p-5 text-white">
-              <div className="flex items-start gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15">
-                  <Smartphone className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div className="flex-1">
-                  <h3 className="font-rounded text-base font-semibold mb-1">{t.whatsNewV06IphoneTitle}</h3>
-                  <p className="text-sm text-white/85 leading-relaxed">{t.whatsNewV06IphoneText}</p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <a
-                      href={APP_STORE_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-white text-ink text-sm font-semibold hover:bg-white/90 transition-colors"
+            {/* Recta nos assistentes de IA (MCP remoto) */}
+            {MCP_ENABLED && (
+              <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#6D4CFF] to-[#4A2EE0] p-5 text-white">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15">
+                    <Bot className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div className="flex-1">
+                    <h3 className="font-rounded text-base font-semibold mb-1">{t.whatsNewV07AiTitle}</h3>
+                    <p className="text-sm text-white/85 leading-relaxed">{t.whatsNewV07AiText}</p>
+                    <button
+                      type="button"
+                      onClick={openIntegrations}
+                      className="mt-3 inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-white text-ink text-sm font-semibold hover:bg-white/90 transition-colors"
                     >
-                      <AppleGlyph className="h-4 w-4" />
-                      {t.mobileBannerCta}
-                    </a>
-                    <a
-                      href={GOOGLE_PLAY_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-white text-ink text-sm font-semibold hover:bg-white/90 transition-colors"
-                    >
-                      <PlayGlyph className="h-4 w-4" />
-                      {t.mobileBannerPlayCta}
-                    </a>
+                      {t.whatsNewV07AiCta}
+                      <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                    </button>
                   </div>
+                </div>
+              </section>
+            )}
+
+            <Section
+              icon={ListChecks}
+              tint="bg-info/10 text-info"
+              title={t.whatsNewV07MoreTitle}
+              items={[t.whatsNewV07More1, t.whatsNewV07More2, t.whatsNewV07More3, t.whatsNewV07More4]}
+            />
+
+            {/* Recta no iPhone e no Android */}
+            <section className="flex items-start gap-3 rounded-xl bg-surface-sunken/70 p-4">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand-on-soft">
+                <Smartphone className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div className="flex-1">
+                <h3 className="font-rounded text-base font-semibold text-content mb-1">{t.whatsNewV06IphoneTitle}</h3>
+                <p className="text-sm text-content-secondary leading-relaxed">{t.whatsNewV06IphoneText}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <a
+                    href={APP_STORE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-ink text-white dark:bg-white dark:text-ink text-sm font-semibold hover:opacity-90 transition-opacity"
+                  >
+                    <AppleGlyph className="h-4 w-4" />
+                    {t.mobileBannerCta}
+                  </a>
+                  <a
+                    href={GOOGLE_PLAY_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-ink text-white dark:bg-white dark:text-ink text-sm font-semibold hover:opacity-90 transition-opacity"
+                  >
+                    <PlayGlyph className="h-4 w-4" />
+                    {t.mobileBannerPlayCta}
+                  </a>
                 </div>
               </div>
             </section>

@@ -23,6 +23,8 @@ import {
   Lightbulb,
   ChevronLeft,
   ChevronRight,
+  CalendarRange,
+  FileUp,
 } from "lucide-react";
 import { useState, useEffect, useCallback, useRef } from "react";
 import MobileBanner from "./MobileBanner";
@@ -36,6 +38,7 @@ import { useCommandMenu } from "../context/CommandMenuContext";
 import { HouseholdSelector } from "./HouseholdSelector";
 import { InvitesNotification } from "./InvitesNotification";
 import { InvitesModal } from "./InvitesModal";
+import { useHealthStrings } from "./health/strings";
 
 interface NavItem {
   path: string;
@@ -150,13 +153,16 @@ const Layout = () => {
     setShowOnboarding(false);
   };
 
+  const { tr: healthText } = useHealthStrings();
   const navItems: NavItem[] = [
     { path: "/app", label: t.dashboard, icon: House },
     { path: "/app/transactions", label: t.transactions, icon: List },
+    { path: "/app/import", label: healthText("importTitle"), icon: FileUp },
     { path: "/app/accounts", label: t.accounts, icon: Wallet },
     { path: "/app/credit-cards", label: `${t.creditCards}`, icon: CreditCard },
     { path: "/app/recurring", label: t.recurring, icon: Repeat },
     { path: "/app/goals", label: t.goals, icon: PiggyBank },
+    { path: "/app/plan", label: healthText("planTitle"), icon: CalendarRange },
     { path: "/app/budgets", label: t.budgets, icon: Target },
     { path: "/app/reports", label: t.reports, icon: ChartPie },
     { path: "/app/settings", label: t.settings, icon: Settings },
@@ -193,10 +199,10 @@ const Layout = () => {
       <aside
         aria-label={t.landingNavAriaLabel || "Navegação principal"}
         className={`
-          fixed inset-y-0 left-0 z-50 bg-surface-elevated border-r border-line-subtle transform transition-[transform,width] duration-300 ease-in-out h-screen
+          fixed inset-y-0 start-0 z-50 bg-surface-elevated border-e border-line-subtle transform transition-[transform,width] duration-300 ease-in-out h-screen
           ${sidebarCollapsed ? 'w-20' : 'w-64'}
           xl:translate-x-0
-          ${sidebarOpen ? "translate-x-0 shadow-floating" : "-translate-x-full"}
+          ${sidebarOpen ? "translate-x-0 shadow-floating" : "-translate-x-full max-xl:rtl:translate-x-full"}
         `}
       >
         <div className="flex flex-col h-screen">
@@ -215,9 +221,9 @@ const Layout = () => {
               onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
               aria-label={sidebarCollapsed ? "Expandir menu" : "Colapsar menu"}
               title={sidebarCollapsed ? "Expandir menu" : "Colapsar menu"}
-              className={`hidden xl:flex h-8 w-8 items-center justify-center rounded-lg text-content-tertiary hover:bg-surface-sunken hover:text-content transition-colors ${sidebarCollapsed ? 'absolute -right-4 top-4 bg-surface-elevated border border-line-subtle shadow-card' : ''}`}
+              className={`hidden xl:flex h-8 w-8 items-center justify-center rounded-lg text-content-tertiary hover:bg-surface-sunken hover:text-content transition-colors ${sidebarCollapsed ? 'absolute -end-4 top-4 bg-surface-elevated border border-line-subtle shadow-card' : ''}`}
             >
-              {sidebarCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+              {sidebarCollapsed ? <ChevronRight className="h-4 w-4 rtl:-scale-x-100" /> : <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" />}
             </button>
             <button
               onClick={() => setSidebarOpen(false)}
@@ -343,7 +349,7 @@ const Layout = () => {
       )}
 
       {/* Main Content */}
-      <div className={`flex-1 flex flex-col overflow-hidden transition-[margin] duration-300 ${sidebarCollapsed ? 'xl:ml-20' : 'xl:ml-64'}`}>
+      <div className={`flex-1 flex flex-col overflow-hidden transition-[margin] duration-300 ${sidebarCollapsed ? 'xl:ms-20' : 'xl:ms-64'}`}>
         {/* Top bar: menu on phones, notifications everywhere */}
         <header className="bg-surface/80 backdrop-blur-md border-b border-line-subtle xl:border-transparent flex-shrink-0">
           <div className="flex items-center justify-between h-14 px-3 xl:px-6">
@@ -367,7 +373,7 @@ const Layout = () => {
 
         {/* Cmd+K Hint - Hidden during onboarding */}
         {!showOnboarding && (
-          <div className="hidden xl:block fixed bottom-4 right-4 z-30">
+          <div className="hidden xl:block fixed bottom-4 end-4 z-30">
             <div className="bg-surface-elevated/90 backdrop-blur border border-line-subtle rounded-lg px-2.5 py-1.5 shadow-card flex items-center gap-1.5 text-xs text-content-tertiary">
               <kbd className="min-w-[22px] px-1.5 py-0.5 bg-surface-sunken rounded text-xs font-sans font-semibold text-content-secondary text-center">
                 {navigator.platform.toLowerCase().includes("mac") ? "⌘" : "Ctrl"}
@@ -380,7 +386,7 @@ const Layout = () => {
         )}
 
         {/* Page Content */}
-        <main id="main-content" className="flex-1 overflow-y-auto" role="main">
+        <main id="main-content" className="relative flex-1 overflow-y-auto" role="main">
           <div className="max-w-7xl mx-auto pt-4 pb-28 xl:py-8 px-4 sm:px-6 xl:px-8">
             <Outlet />
           </div>

@@ -17,7 +17,7 @@ export const BudgetAlerts = ({ budgetAlerts, blurNumbers = false }: BudgetAlerts
   const exceededCount = budgetAlerts.filter(a => a.status === 'exceeded').length;
 
   return (
-    <div className={`mb-4 sm:mb-6 border-l-4 p-3 sm:p-4 rounded-lg ${
+    <div className={`mb-4 sm:mb-6 border-s-4 p-3 sm:p-4 rounded-lg ${
       exceededCount > 0 
         ? 'bg-negative-soft border-red-400 dark:border-red-600' 
         : 'bg-warning/10 border-yellow-400 dark:border-yellow-600'
@@ -61,7 +61,7 @@ export const BudgetAlerts = ({ budgetAlerts, blurNumbers = false }: BudgetAlerts
                     {alert.category}
                   </span>
                 </div>
-                <div className="flex items-center gap-2 sm:ml-3 flex-shrink-0">
+                <div className="flex items-center gap-2 sm:ms-3 flex-shrink-0">
                   <span className="text-xs sm:text-sm font-light whitespace-nowrap">
                     {alert.percentage.toFixed(1)}% {t.used}
                   </span>

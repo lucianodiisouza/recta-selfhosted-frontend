@@ -13,7 +13,7 @@ const TermsOfService = () => {
               to="/"
               className="flex items-center text-content-secondary hover:text-content transition-colors"
             >
-              <ArrowLeft className="h-5 w-5 mr-2" />
+              <ArrowLeft className="h-5 w-5 me-2 rtl:-scale-x-100" />
               Voltar
             </Link>
           </div>
@@ -28,7 +28,7 @@ const TermsOfService = () => {
           </h1>
 
           <p className="text-content-secondary mb-6">
-            <strong>Última atualização:</strong> 26 de janeiro de 2026
+            <strong>Última atualização:</strong> 9 de dezembro de 2026
           </p>
 
           <section className="mb-8">
@@ -48,7 +48,7 @@ const TermsOfService = () => {
             <p className="text-content-secondary leading-relaxed mb-4">
               O Recta é uma plataforma de gerenciamento financeiro pessoal que permite aos usuários:
             </p>
-            <ul className="list-disc list-inside text-content-secondary space-y-2 ml-4">
+            <ul className="list-disc list-inside text-content-secondary space-y-2 ms-4">
               <li>Registrar e acompanhar transações financeiras</li>
               <li>Gerenciar contas bancárias e cartões de crédito</li>
               <li>Criar e monitorar orçamentos</li>
@@ -65,7 +65,7 @@ const TermsOfService = () => {
             <p className="text-content-secondary leading-relaxed mb-4">
               Para usar o Recta, você precisa criar uma conta. Você é responsável por:
             </p>
-            <ul className="list-disc list-inside text-content-secondary space-y-2 ml-4">
+            <ul className="list-disc list-inside text-content-secondary space-y-2 ms-4">
               <li>Manter a confidencialidade de suas credenciais de acesso</li>
               <li>Notificar-nos imediatamente sobre qualquer uso não autorizado de sua conta</li>
               <li>Fornecer informações precisas e atualizadas</li>
@@ -80,7 +80,7 @@ const TermsOfService = () => {
             <p className="text-content-secondary leading-relaxed mb-4">
               Você concorda em não usar o Recta para:
             </p>
-            <ul className="list-disc list-inside text-content-secondary space-y-2 ml-4">
+            <ul className="list-disc list-inside text-content-secondary space-y-2 ms-4">
               <li>Qualquer propósito ilegal ou não autorizado</li>
               <li>Violar qualquer lei ou regulamento aplicável</li>
               <li>Transmitir vírus, malware ou código malicioso</li>
@@ -111,12 +111,42 @@ const TermsOfService = () => {
 
           <section className="mb-8">
             <h2 className="text-2xl font-semibold text-content mb-4">
-              7. Limitação de Responsabilidade
+              7. Integrações com Assistentes de IA e Outros Serviços de Terceiros
+            </h2>
+            <p className="text-content-secondary leading-relaxed mb-4">
+              O Recta permite que você conecte sua conta a assistentes de inteligência artificial e a outros aplicativos de
+              terceiros compatíveis com o conector do Recta (por exemplo, Claude ou ChatGPT). Ao fazer isso, você concorda que:
+            </p>
+            <ul className="list-disc list-inside text-content-secondary space-y-2 ms-4">
+              <li>A conexão é opcional e feita por sua iniciativa, com a sua autorização na tela de permissão do Recta</li>
+              <li>
+                O assistente conectado age em seu nome, dentro das permissões que você concedeu (somente leitura, ou leitura e
+                escrita). Alterações feitas por ele na sua conta, como criar, editar ou excluir transações e categorias, são
+                de sua responsabilidade, assim como as feitas diretamente no Recta
+              </li>
+              <li>
+                Respostas, cálculos e resumos gerados pelo assistente podem conter erros. Confira as informações no Recta antes
+                de tomar decisões financeiras
+              </li>
+              <li>
+                O uso do assistente é regido pelos termos e pela política de privacidade do respectivo provedor, que não é
+                controlado pelo Recta
+              </li>
+              <li>
+                Você pode desconectar qualquer assistente a qualquer momento em Configurações › Integrações. Podemos suspender
+                ou limitar conexões em caso de uso abusivo ou risco à segurança
+              </li>
+            </ul>
+          </section>
+
+          <section className="mb-8">
+            <h2 className="text-2xl font-semibold text-content mb-4">
+              8. Limitação de Responsabilidade
             </h2>
             <p className="text-content-secondary leading-relaxed mb-4">
               O Recta é fornecido "como está" e "conforme disponível". Não garantimos que:
             </p>
-            <ul className="list-disc list-inside text-content-secondary space-y-2 ml-4">
+            <ul className="list-disc list-inside text-content-secondary space-y-2 ms-4">
               <li>O serviço será ininterrupto, seguro ou livre de erros</li>
               <li>Os resultados obtidos do uso do serviço serão precisos ou confiáveis</li>
               <li>Qualquer defeito ou erro será corrigido</li>
@@ -129,7 +159,7 @@ const TermsOfService = () => {
 
           <section className="mb-8">
             <h2 className="text-2xl font-semibold text-content mb-4">
-              8. Modificações do Serviço
+              9. Modificações do Serviço
             </h2>
             <p className="text-content-secondary leading-relaxed">
               Reservamo-nos o direito de modificar, suspender ou descontinuar qualquer aspecto do serviço a qualquer momento, 
@@ -140,7 +170,7 @@ const TermsOfService = () => {
 
           <section className="mb-8">
             <h2 className="text-2xl font-semibold text-content mb-4">
-              9. Alterações nos Termos
+              10. Alterações nos Termos
             </h2>
             <p className="text-content-secondary leading-relaxed">
               Reservamo-nos o direito de modificar estes termos a qualquer momento. As alterações entrarão em vigor imediatamente 
@@ -150,7 +180,7 @@ const TermsOfService = () => {
 
           <section className="mb-8">
             <h2 className="text-2xl font-semibold text-content mb-4">
-              10. Rescisão
+              11. Rescisão
             </h2>
             <p className="text-content-secondary leading-relaxed">
               Podemos encerrar ou suspender sua conta e acesso ao serviço imediatamente, sem aviso prévio, por qualquer motivo, 
@@ -160,7 +190,7 @@ const TermsOfService = () => {
 
           <section className="mb-8">
             <h2 className="text-2xl font-semibold text-content mb-4">
-              11. Lei Aplicável
+              12. Lei Aplicável
             </h2>
             <p className="text-content-secondary leading-relaxed">
               Estes Termos de Uso serão regidos e interpretados de acordo com as leis do Brasil, sem dar efeito a quaisquer 
@@ -170,7 +200,7 @@ const TermsOfService = () => {
 
           <section className="mb-8">
             <h2 className="text-2xl font-semibold text-content mb-4">
-              12. Contato
+              13. Contato
             </h2>
             <p className="text-content-secondary leading-relaxed">
               Se você tiver alguma dúvida sobre estes Termos de Uso, entre em contato conosco através dos canais de suporte 

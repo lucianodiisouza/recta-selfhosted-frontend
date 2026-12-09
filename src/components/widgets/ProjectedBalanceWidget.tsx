@@ -103,8 +103,10 @@ export const ProjectedBalanceWidget = ({
                   : 'text-negative'
               } ${blurNumbers ? 'demo-blur' : ''}`}
             >
-              {difference >= 0 ? '+' : ''}
-              {blurNumbers ? '••••' : formatCurrency(difference, baseCurrency)}
+              <bdi dir="ltr">
+                {difference >= 0 ? '+' : ''}
+                {blurNumbers ? '••••' : formatCurrency(difference, baseCurrency)}
+              </bdi>
             </span>
           </div>
         </div>

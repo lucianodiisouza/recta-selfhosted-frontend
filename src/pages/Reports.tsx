@@ -17,7 +17,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsive
 import { ExpensesByCategoryWidget, IncomeByCategoryWidget } from '../components/widgets';
 import { MonthlyComparison, Transaction } from '../types';
 import { TransactionType, CategoryName, getCategoryDisplayName, getCategoriesByType, CategoryType } from '../lib/enums';
-import { useAllTransactions } from '../hooks/api/useTransactions';
+import { useAllTransactions, type Transaction as ApiTransaction } from '../hooks/api/useTransactions';
 import { useDefaultHousehold } from '../hooks/useDefaultHousehold';
 import { useCategories } from '../hooks/api/useCategories';
 import { PageHeader } from '../components/PageHeader';
@@ -30,6 +30,7 @@ const Reports = () => {
   const { recurringTransactions, accounts, loading } = useTransactionsContext();
   const { baseCurrency } = useCurrency();
   const { t } = useI18n();
+  const translations = t as unknown as Record<string, string>;
   const { householdId } = useDefaultHousehold();
   const { data: categoriesData = [] } = useCategories({ householdId: householdId ?? undefined, type: undefined });
   const [reportType, setReportType] = useState<'mensal' | 'anual'>('mensal');
@@ -89,7 +90,7 @@ const Reports = () => {
   // Converter transações do backend para formato do frontend
   const custom = useMemo(() =>
     categoriesData.filter((c: { isSystem: boolean }) => !c.isSystem).map((c: { id: string; name: string; type: string; color?: string | null; icon?: string | null }) =>
-      ({ id: c.id, name: c.name, type: c.type, color: c.color, icon: c.icon })
+      ({ id: c.id, name: c.name, type: c.type as CategoryType, color: c.color, icon: c.icon })
     ), [categoriesData]);
 
   // Helper to resolve category display name
@@ -98,16 +99,18 @@ const Reports = () => {
   }, [t, custom]);
 
   // Função auxiliar para converter transações do backend
-  const convertTransactions = useCallback((data: Transaction[] | undefined) => {
+  const convertTransactions = useCallback((data: ApiTransaction[] | undefined) => {
     if (!data || data.length === 0) return [];
     
     return data
       .map((t) => {
         const catName = t.categoryName || 'OTHER_EXPENSES';
-        const disp = () => getCategoryDisplayName(catName as CategoryName, t as unknown as Record<string, string>, custom);
+        const disp = () => getCategoryDisplayName(catName as CategoryName, translations, custom);
         
-        const type = (t.type === 'INCOME' || t.type === 'EXPENSE')
-          ? (t.type === 'INCOME' ? TransactionType.INCOME : TransactionType.EXPENSE)
+        // Keep TRANSFER/ALLOCATION: the report math drops internal movements by type,
+        // so collapsing them into EXPENSE counted transfers as spending
+        const type = t.type
+          ? (t.type as TransactionType)
           : (getCategoriesByType(CategoryType.INCOME).includes(catName as CategoryName) ? TransactionType.INCOME : TransactionType.EXPENSE);
         
         let parsedDate: Date;
@@ -156,7 +159,7 @@ const Reports = () => {
       })
       .filter((x): x is Transaction => x !== null)
       .sort((a, b) => b.date.getTime() - a.date.getTime());
-  }, [custom]);
+  }, [custom, translations]);
 
   const transactions = useMemo(() => convertTransactions(transactionsData), [transactionsData, convertTransactions]);
   const comparisonTransactions = useMemo(() => convertTransactions(comparisonTransactionsData), [comparisonTransactionsData, convertTransactions]);
@@ -314,7 +317,6 @@ const Reports = () => {
     const monthTransactions = getTransactionsByMonth(transactions, selectedMonth);
     const expenses = monthTransactions.filter(t => {
       if (t.type !== TransactionType.EXPENSE) return false;
-      if (t.type === TransactionType.TRANSFER || t.type === TransactionType.ALLOCATION) return false;
       return !isInvoicePayment(t);
     });
 
@@ -345,7 +347,6 @@ const Reports = () => {
     const expenses = monthTransactions.filter(t => {
       if (!t.date) return false;
       if (t.type !== TransactionType.EXPENSE) return false;
-      if (t.type === TransactionType.TRANSFER || t.type === TransactionType.ALLOCATION) return false;
       return !isInvoicePayment(t);
     });
 
@@ -930,8 +931,11 @@ const Reports = () => {
               <div className={`text-xs font-medium ${
                 totalIncome >= historicalAverage.income ? 'text-positive' : 'text-negative'
               }`}>
-                {totalIncome >= historicalAverage.income ? '+' : ''}
-                {((totalIncome - historicalAverage.income) / historicalAverage.income * 100).toFixed(1)}% {t.vsAverage}
+                <bdi dir="ltr">
+                  {totalIncome >= historicalAverage.income ? '+' : ''}
+                  {((totalIncome - historicalAverage.income) / historicalAverage.income * 100).toFixed(1)}%
+                </bdi>{' '}
+                {t.vsAverage}
               </div>
             </div>
             <div className="p-4 rounded-lg bg-surface-sunken">
@@ -954,8 +958,11 @@ const Reports = () => {
               <div className={`text-xs font-medium ${
                 balance >= historicalAverage.balance ? 'text-positive' : 'text-negative'
               }`}>
-                {balance >= historicalAverage.balance ? '+' : ''}
-                {((balance - historicalAverage.balance) / Math.abs(historicalAverage.balance || 1) * 100).toFixed(1)}% {t.vsAverage}
+                <bdi dir="ltr">
+                  {balance >= historicalAverage.balance ? '+' : ''}
+                  {((balance - historicalAverage.balance) / Math.abs(historicalAverage.balance || 1) * 100).toFixed(1)}%
+                </bdi>{' '}
+                {t.vsAverage}
               </div>
             </div>
           </div>
@@ -1080,7 +1087,7 @@ const Reports = () => {
                     trend.change < 0 ? 'text-positive' : 
                     'text-content-secondary'
                   }`}>
-                    {trend.change > 0 ? '+' : ''}{trend.change.toFixed(1)}%
+                    <bdi dir="ltr">{trend.change > 0 ? '+' : ''}{trend.change.toFixed(1)}%</bdi>
                   </span>
                 </div>
               </div>
@@ -1173,22 +1180,22 @@ const Reports = () => {
             <table className="min-w-full divide-y divide-line-subtle">
               <thead className="bg-gray-50 dark:bg-gray-800/50">
                 <tr>
-                  <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-content-tertiary uppercase tracking-wider">
+                  <th className="px-4 sm:px-6 py-3 text-start text-xs font-medium text-content-tertiary uppercase tracking-wider">
                     {t.category}
                   </th>
-                  <th className="px-4 sm:px-6 py-3 text-right text-xs font-medium text-content-tertiary uppercase tracking-wider">
+                  <th className="px-4 sm:px-6 py-3 text-end text-xs font-medium text-content-tertiary uppercase tracking-wider">
                     {t.totalIncome}
                   </th>
-                  <th className="px-4 sm:px-6 py-3 text-right text-xs font-medium text-content-tertiary uppercase tracking-wider">
+                  <th className="px-4 sm:px-6 py-3 text-end text-xs font-medium text-content-tertiary uppercase tracking-wider">
                     {t.totalExpense}
                   </th>
-                  <th className="px-4 sm:px-6 py-3 text-right text-xs font-medium text-content-tertiary uppercase tracking-wider">
+                  <th className="px-4 sm:px-6 py-3 text-end text-xs font-medium text-content-tertiary uppercase tracking-wider">
                     {t.balance}
                   </th>
-                  <th className="px-4 sm:px-6 py-3 text-right text-xs font-medium text-content-tertiary uppercase tracking-wider">
+                  <th className="px-4 sm:px-6 py-3 text-end text-xs font-medium text-content-tertiary uppercase tracking-wider">
                     % {t.totalIncome}
                   </th>
-                  <th className="px-4 sm:px-6 py-3 text-right text-xs font-medium text-content-tertiary uppercase tracking-wider">
+                  <th className="px-4 sm:px-6 py-3 text-end text-xs font-medium text-content-tertiary uppercase tracking-wider">
                     % {t.totalExpense}
                   </th>
                 </tr>
@@ -1212,21 +1219,21 @@ const Reports = () => {
                         <td className="px-4 sm:px-6 py-4 whitespace-nowrap text-sm font-light text-content">
                           {resolveCategoryName(cat.name)}
                         </td>
-                        <td className="px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-right font-light tracking-tight text-positive">
+                        <td className="px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-end font-light tracking-tight text-positive">
                           {cat.receita > 0 ? formatCurrency(cat.receita, baseCurrency) : '-'}
                         </td>
-                        <td className="px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-right font-light tracking-tight text-negative">
+                        <td className="px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-end font-light tracking-tight text-negative">
                           {cat.despesa > 0 ? formatCurrency(cat.despesa, baseCurrency) : '-'}
                         </td>
-                        <td className={`px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-right font-light tracking-tight ${
+                        <td className={`px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-end font-light tracking-tight ${
                           cat.total >= 0 ? 'text-positive' : 'text-negative'
                         }`}>
                           {formatCurrency(cat.total, baseCurrency)}
                         </td>
-                        <td className="px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-right font-medium text-positive">
+                        <td className="px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-end font-medium text-positive">
                           {incomePercentage > 0 ? `${incomePercentage.toFixed(1)}%` : '-'}
                         </td>
-                        <td className="px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-right font-medium text-negative">
+                        <td className="px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-end font-medium text-negative">
                           {expensePercentage > 0 ? `${expensePercentage.toFixed(1)}%` : '-'}
                         </td>
                       </tr>

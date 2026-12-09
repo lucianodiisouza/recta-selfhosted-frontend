@@ -370,7 +370,7 @@ const SavingsGoals = () => {
                       <span className="font-light text-content">
                         {formatDate(goal.targetDate)}
                         {daysRemaining !== null && (
-                          <span className="ml-2 text-xs font-light text-content-tertiary">
+                          <span className="ms-2 text-xs font-light text-content-tertiary">
                             ({daysRemaining > 0 ? `${daysRemaining} ${daysRemaining === 1 ? (t.day || 'dia') : (t.days || 'dias')}` : t.overdue})
                           </span>
                         )}

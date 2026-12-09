@@ -10,7 +10,7 @@ interface CreditCardFieldsProps {
   account: Account | null;
   form: UseFormReturn<AccountFormData>;
   creditLimitMask: { value: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void };
-  bankAccountsForLinking: Array<{ id: string; name: string; color?: string }>;
+  bankAccountsForLinking: Array<{ id?: string; name: string; color?: string }>;
   setValue: (name: keyof AccountFormData, value: any, options?: any) => void;
   isCreation: boolean;
 }

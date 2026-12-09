@@ -94,7 +94,7 @@ export const InstallPrompt = () => {
   if (!showPrompt || !deferredPrompt || isInstalled) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-96 z-50 bg-surface-elevated border border-line rounded-lg shadow-lg p-4 animate-slide-in-bottom">
+    <div className="fixed bottom-4 start-4 end-4 md:start-auto md:end-4 md:w-96 z-50 bg-surface-elevated border border-line rounded-lg shadow-lg p-4 animate-slide-in-bottom">
       <div className="flex items-start justify-between">
         <div className="flex items-start space-x-3 flex-1">
           <div className="p-2 bg-brand-soft rounded-lg flex-shrink-0">
@@ -111,7 +111,7 @@ export const InstallPrompt = () => {
         </div>
         <button
           onClick={handleDismiss}
-          className="text-gray-400 hover:text-content-secondary flex-shrink-0 ml-2"
+          className="text-gray-400 hover:text-content-secondary flex-shrink-0 ms-2"
           aria-label={t.close || 'Fechar'}
         >
           <X className="h-5 w-5" />

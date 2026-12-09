@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, type Dispatch, type SetStateAction } from 'react';
 import { Divide, Users, DollarSign } from 'lucide-react';
 import { useI18n } from '../../context/I18nContext';
 import { useCurrency } from '../../context/CurrencyContext';
@@ -19,7 +19,8 @@ interface SplitTransactionFormProps {
   isSplit: boolean;
   onSplitChange: (isSplit: boolean) => void;
   splits: Split[];
-  onSplitsChange: (splits: Split[]) => void;
+  // The modal passes its state setter, and the amount input uses the updater form
+  onSplitsChange: Dispatch<SetStateAction<Split[]>>;
   transactionAmount: number;
   householdMembers?: HouseholdMember[];
   accounts: AccountWithPersonal[];
@@ -157,7 +158,7 @@ export const SplitTransactionForm = ({
                     <Users className="h-4 w-4 text-gray-400" />
                     <span className="text-sm text-content-secondary font-medium">
                       {displayName}
-                      {isCurrentUserMember && <span className="ml-1 text-xs text-gray-500">{t.youLabel}</span>}
+                      {isCurrentUserMember && <span className="ms-1 text-xs text-gray-500">{t.youLabel}</span>}
                     </span>
                   </div>
                 </div>

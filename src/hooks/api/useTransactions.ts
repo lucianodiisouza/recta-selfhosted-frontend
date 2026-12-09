@@ -142,7 +142,7 @@ export function useTransactions(params: ListTransactionsParams) {
         } as PaginatedTransactionsResponse;
       }
       // Fallback: if response is already in the correct format
-      return response as PaginatedTransactionsResponse;
+      return response as unknown as PaginatedTransactionsResponse;
     },
   });
 }
@@ -184,7 +184,7 @@ export function useLoadMoreTransactions() {
         } as PaginatedTransactionsResponse;
       }
       // Fallback: if response is already in the correct format
-      return response as PaginatedTransactionsResponse;
+      return response as unknown as PaginatedTransactionsResponse;
     },
     onSuccess: (newData, variables) => {
       // Append new data to existing cache
@@ -548,6 +548,34 @@ export function useDeleteTransaction() {
   return useMutation({
     mutationFn: async (transactionId: string) => {
       await apiClient.delete(`/transactions/${transactionId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['transactions', 'summary'] });
+      queryClient.invalidateQueries({ queryKey: ['transactions', 'by-category'] });
+      queryClient.invalidateQueries({ queryKey: ['transactions', 'heatmap'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] }); // Invalidate all dashboard data
+      queryClient.invalidateQueries({ queryKey: ['budgets', 'summary'] });
+      queryClient.invalidateQueries({ queryKey: ['accounts'] });
+    },
+  });
+}
+
+/**
+ * Delete an installment purchase in one request (fdbk #234): "all" removes every installment,
+ * "subsequent" the given one and the ones after it. One DELETE per installment hit the rate limit.
+ */
+export type InstallmentDeleteScope = 'all' | 'subsequent';
+
+export function useDeleteInstallments() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ transactionId, scope }: { transactionId: string; scope: InstallmentDeleteScope }) => {
+      const response = await apiClient.delete<{ count: number }>(
+        `/transactions/${transactionId}/installments?scope=${scope}`
+      );
+      return response.data!;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['transactions'] });

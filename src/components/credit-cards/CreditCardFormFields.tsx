@@ -117,6 +117,28 @@ export const CreditCardFormFields = ({
 
       <div>
         <label className="block text-sm font-medium text-content-secondary mb-1">
+          {t.closingDay}
+        </label>
+        <input
+          type="number"
+          {...register('closingDay', { valueAsNumber: true })}
+          className={`field-control ${
+            errors.closingDay ? 'border-negative/60' : ''
+          }`}
+          placeholder="1-31"
+          min="1"
+          max="31"
+        />
+        <p className="mt-1 text-xs font-light text-content-tertiary">
+          {t.closingDayHint}
+        </p>
+        {errors.closingDay && (
+          <p className="mt-1 text-sm text-negative">{(errors.closingDay as { message?: string }).message ?? ''}</p>
+        )}
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-content-secondary mb-1">
           {t.bestDayOffset || 'Dias antes do vencimento (melhor dia)'}
         </label>
         <input

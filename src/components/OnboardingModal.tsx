@@ -149,7 +149,7 @@ export const OnboardingModal = memo(({ isOpen, onComplete }: OnboardingModalProp
   
   const accountForm = useForm<OnboardingAccountFormData>({
     resolver: zodResolver(onboardingAccountSchema),
-    defaultValues: { accountName: '', accountType: AccountType.CHECKING, balance: 0, creditLimit: undefined, dueDay: undefined },
+    defaultValues: { accountName: '', accountType: AccountType.CHECKING, balance: 0, creditLimit: undefined, dueDay: undefined, closingDay: undefined },
   });
   const accountCurrencyMask = useCurrencyMask();
   const creditLimitCurrencyMask = useCurrencyMask();
@@ -447,6 +447,7 @@ export const OnboardingModal = memo(({ isOpen, onComplete }: OnboardingModalProp
           ...(data.accountType === 'CREDIT' && {
             creditLimit: data.creditLimit,
             dueDay: data.dueDay,
+            closingDay: data.closingDay,
           }),
         });
         
@@ -987,7 +988,7 @@ export const OnboardingModal = memo(({ isOpen, onComplete }: OnboardingModalProp
                 onClick={() => handleStepChange((currentStep - 1) as Step)}
                 className="inline-flex items-center justify-center gap-2 h-11 px-5 text-[15px] font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-surface-elevated text-content border border-line hover:bg-surface-sunken"
               >
-                <ChevronLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1" />
+                <ChevronLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1 rtl:-scale-x-100" />
                 <span>{t.back}</span>
               </button>
             )}
@@ -1012,7 +1013,7 @@ export const OnboardingModal = memo(({ isOpen, onComplete }: OnboardingModalProp
                 className="px-6 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg shadow-sm text-sm font-medium flex items-center space-x-2 disabled:opacity-50 transition-all duration-200 hover:scale-105 hover:shadow-md active:scale-95"
               >
                 <span>{t.nextStep}</span>
-                <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 rtl:-scale-x-100" />
               </button>
             )}
             
@@ -1023,7 +1024,7 @@ export const OnboardingModal = memo(({ isOpen, onComplete }: OnboardingModalProp
                 className="px-6 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg shadow-sm text-sm font-medium flex items-center space-x-2 transition-all duration-200 hover:scale-105 hover:shadow-md active:scale-95"
               >
                 <span>{t.nextStep}</span>
-                <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 rtl:-scale-x-100" />
               </button>
             )}
             
@@ -1035,7 +1036,7 @@ export const OnboardingModal = memo(({ isOpen, onComplete }: OnboardingModalProp
                 className="px-6 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg shadow-sm text-sm font-medium flex items-center space-x-2 disabled:opacity-50 transition-all duration-200 hover:scale-105 hover:shadow-md active:scale-95"
               >
                 <span>{t.nextStep}</span>
-                <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 rtl:-scale-x-100" />
               </button>
             )}
             
@@ -1047,7 +1048,7 @@ export const OnboardingModal = memo(({ isOpen, onComplete }: OnboardingModalProp
                 className="px-6 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg shadow-sm text-sm font-medium flex items-center space-x-2 disabled:opacity-50 transition-all duration-200 hover:scale-105 hover:shadow-md active:scale-95"
               >
                 <span>{t.nextStep}</span>
-                <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 rtl:-scale-x-100" />
               </button>
             )}
             
@@ -1059,7 +1060,7 @@ export const OnboardingModal = memo(({ isOpen, onComplete }: OnboardingModalProp
                 className="px-6 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg shadow-sm text-sm font-medium flex items-center space-x-2 disabled:opacity-50 transition-all duration-200 hover:scale-105 hover:shadow-md active:scale-95"
               >
                 <span>{t.nextStep}</span>
-                <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 rtl:-scale-x-100" />
               </button>
             )}
             
@@ -1073,7 +1074,7 @@ export const OnboardingModal = memo(({ isOpen, onComplete }: OnboardingModalProp
                 className="px-6 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg shadow-sm text-sm font-medium flex items-center space-x-2 disabled:opacity-50 transition-all duration-200 hover:scale-105 hover:shadow-md active:scale-95"
               >
                 <span>{t.nextStep}</span>
-                <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 rtl:-scale-x-100" />
               </button>
             )}
             
@@ -1085,7 +1086,7 @@ export const OnboardingModal = memo(({ isOpen, onComplete }: OnboardingModalProp
                 className="px-6 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg shadow-sm text-sm font-medium flex items-center space-x-2 disabled:opacity-50 transition-all duration-200 hover:scale-105 hover:shadow-md active:scale-95"
               >
                 <span>{t.nextStep}</span>
-                <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 rtl:-scale-x-100" />
               </button>
             )}
             

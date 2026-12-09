@@ -31,10 +31,10 @@ export const BudgetList = ({
     <>
       {/* Alertas */}
       {exceededCount > 0 || warningCount > 0 ? (
-        <div className="mb-6 border-l-4 border-yellow-400 dark:border-yellow-500 bg-yellow-50/50 dark:bg-yellow-900/10 p-4">
+        <div className="mb-6 border-s-4 border-yellow-400 dark:border-yellow-500 bg-yellow-50/50 dark:bg-yellow-900/10 p-4">
           <div className="flex">
             <AlertCircle className="h-5 w-5 text-warning" />
-            <div className="ml-3">
+            <div className="ms-3">
               <p className="text-sm font-light text-yellow-700 dark:text-yellow-300">
                 Você tem {exceededCount} orçamento(s) excedido(s) e{' '}
                 {warningCount} próximo(s) do limite

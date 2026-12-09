@@ -34,7 +34,7 @@ import { CreditCardModal } from "../components/CreditCardModal";
 import { PageButton } from "../components/PageButton";
 import ConfirmModal from "../components/ConfirmModal";
 import InstallmentDeleteModal from "../components/InstallmentDeleteModal";
-import { AccountType, CategoryName, getCategoryDisplayName, TransactionType } from "../lib/enums";
+import { AccountType, CategoryName, getCategoryDisplayName, TransactionType, type CustomCategoryInfo } from "../lib/enums";
 import { CreditCardsSummary } from "../components/CreditCardsSummary";
 import { TransactionActionsMenu } from "../components/TransactionActionsMenu";
 import SelectCombobox from "../components/SelectCombobox";
@@ -54,10 +54,14 @@ const CreditCards = () => {
     transactions,
     loading,
     deleteTransaction,
+    deleteInstallments,
     deleteAccount,
     updateTransaction,
+    customCategories,
   } = useTransactions();
   const { t, locale } = useI18n();
+  // Same lookup shape the category helpers expect (see TransactionsContext)
+  const translations = t as unknown as Record<string, string>;
   const { baseCurrency } = useCurrency();
   const { success, error: showError } = useToastContext();
   const { householdId } = useDefaultHousehold();
@@ -136,7 +140,7 @@ const CreditCards = () => {
   }, [locale]);
 
   const creditCards = useMemo(() => {
-    return accounts.filter((account) => account.type === AccountType.CREDIT || account.type === "CREDIT");
+    return accounts.filter((account) => account.type === AccountType.CREDIT);
   }, [accounts]);
 
   // Selecionar o primeiro cartão se nenhum estiver selecionado
@@ -182,7 +186,7 @@ const CreditCards = () => {
         description: t.description,
         amount: typeof t.amount === 'string' ? parseFloat(t.amount) : Number(t.amount),
         type: transactionType,
-        category: t.categoryName ? getCategoryDisplayName(t.categoryName as CategoryName, t as Record<string, string>) : '',
+        category: t.categoryName ? getCategoryDisplayName(t.categoryName as CategoryName, translations, customCategories as CustomCategoryInfo[]) : '',
         date: parsedDate,
         paid: t.paid,
         accountId: t.accountId,
@@ -193,7 +197,7 @@ const CreditCards = () => {
         totalInstallments: t.totalInstallments,
       };
     };
-  }, []);
+  }, [translations, customCategories]);
 
   // Use invoice transactions from backend
   // Convert backend format to frontend format
@@ -344,25 +348,14 @@ const CreditCards = () => {
     }
   };
 
-  const handleDeleteSubsequent = async () => {
+  // fdbk #234: one request for the whole purchase (or this installment and the next ones). Deleting
+  // row by row hit the rate limit on long plans and only saw the installments loaded on screen.
+  const handleDeleteInstallments = async (scope: "all" | "subsequent") => {
     const currentTransaction = installmentDeleteModal.transaction;
-    if (!currentTransaction || !currentTransaction.installmentId) return;
+    if (!currentTransaction || !currentTransaction.id) return;
 
     try {
-      // Encontrar todas as parcelas subsequentes (mesmo installmentId e installmentNumber >= atual)
-      const subsequentInstallments = transactions.filter(
-        (t_item) =>
-          t_item.installmentId === currentTransaction.installmentId &&
-          (t_item.installmentNumber || 0) >=
-            (currentTransaction.installmentNumber || 0)
-      );
-
-      for (const inst of subsequentInstallments) {
-        if (inst.id) {
-          await deleteTransaction(inst.id);
-        }
-      }
-
+      await deleteInstallments(currentTransaction.id, scope);
       success(t.transactionDeleted);
     } catch (err: unknown) {
       const message =
@@ -515,7 +508,7 @@ const CreditCards = () => {
       </div>
 
       {/* Componente de resumo consolidado de todos os cartões */}
-      <CreditCardsSummary selectedMonth={selectedMonth} />
+      <CreditCardsSummary />
 
       {selectedAccount && cardDetails ? (
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
@@ -607,6 +600,20 @@ const CreditCards = () => {
                       {selectedAccount.dueDay || "--"}
                     </span>
                   </div>
+
+                  {/* Cartão sem dia de fechamento: a fatura cai no mês do calendário (fdbk #221). */}
+                  {!selectedAccount.closingDay && (
+                    <div role="alert" className="rounded-lg bg-warning/10 p-3 text-sm text-content">
+                      <p>{t.closingDayMissing}</p>
+                      <button
+                        type="button"
+                        onClick={() => handleEditAccount(selectedAccount)}
+                        className="mt-2 font-medium text-primary-600 hover:underline"
+                      >
+                        {t.closingDayMissingAction}
+                      </button>
+                    </div>
+                  )}
 
                   {selectedAccount.closingDay && (
                     <div className="flex justify-between items-center">
@@ -830,7 +837,7 @@ const CreditCards = () => {
                               </div>
                             </div>
                           </div>
-                          <div className="flex items-center gap-1 xl:gap-2 ml-4">
+                          <div className="flex items-center gap-1 xl:gap-2 ms-4">
                             <div
                               className={`font-rounded text-[15px] font-semibold tabular-nums whitespace-nowrap ${
                                 isPayment
@@ -963,7 +970,7 @@ const CreditCards = () => {
                     options={[
                       { value: '', label: t.selectAccount },
                       ...accounts
-                        .filter((acc) => acc.type !== AccountType.CREDIT && acc.type !== "CREDIT")
+                        .filter((acc) => acc.type !== AccountType.CREDIT)
                         .map((acc) => ({
                           value: acc.id || '',
                           label: acc.name
@@ -1118,7 +1125,9 @@ const CreditCards = () => {
           setInstallmentDeleteModal({ isOpen: false, transaction: null })
         }
         onDeleteOnly={handleDeleteOnlyThis}
-        onDeleteAll={handleDeleteSubsequent}
+        onDeleteAll={() => handleDeleteInstallments("all")}
+        onDeleteSubsequent={() => handleDeleteInstallments("subsequent")}
+        installmentNumber={installmentDeleteModal.transaction?.installmentNumber}
       />
     </div>
   );

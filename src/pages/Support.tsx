@@ -12,7 +12,7 @@ const Support = () => {
               to="/"
               className="flex items-center text-content-secondary hover:text-content transition-colors"
             >
-              <ArrowLeft className="h-5 w-5 mr-2" />
+              <ArrowLeft className="h-5 w-5 me-2 rtl:-scale-x-100" />
               Voltar
             </Link>
           </div>
@@ -37,7 +37,7 @@ const Support = () => {
                 to="/terms"
                 className="flex items-start p-6 bg-surface-sunken rounded-lg border border-line hover:border-primary-500 dark:hover:border-primary-500 transition-colors group"
               >
-                <FileText className="h-6 w-6 text-brand mr-4 mt-1 flex-shrink-0" />
+                <FileText className="h-6 w-6 text-brand me-4 mt-1 flex-shrink-0" />
                 <div>
                   <h3 className="text-lg font-semibold text-content mb-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
                     Termos de Uso
@@ -52,7 +52,7 @@ const Support = () => {
                 to="/privacy"
                 className="flex items-start p-6 bg-surface-sunken rounded-lg border border-line hover:border-primary-500 dark:hover:border-primary-500 transition-colors group"
               >
-                <Shield className="h-6 w-6 text-brand mr-4 mt-1 flex-shrink-0" />
+                <Shield className="h-6 w-6 text-brand me-4 mt-1 flex-shrink-0" />
                 <div>
                   <h3 className="text-lg font-semibold text-content mb-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
                     Política de Privacidade
@@ -68,7 +68,7 @@ const Support = () => {
           {/* FAQ Section */}
           <section className="mb-12">
             <h2 className="text-3xl font-bold text-content mb-6 flex items-center">
-              <HelpCircle className="h-8 w-8 mr-3 text-brand" />
+              <HelpCircle className="h-8 w-8 me-3 text-brand" />
               Perguntas Frequentes
             </h2>
 
@@ -165,7 +165,7 @@ const Support = () => {
           {/* Contact Section */}
           <section className="mb-12">
             <h2 className="text-3xl font-bold text-content mb-6 flex items-center">
-              <MessageCircle className="h-8 w-8 mr-3 text-brand" />
+              <MessageCircle className="h-8 w-8 me-3 text-brand" />
               Entre em Contato
             </h2>
 
@@ -177,7 +177,7 @@ const Support = () => {
 
               <div className="space-y-4">
                 <div className="flex items-start">
-                  <Mail className="h-6 w-6 text-brand mr-4 mt-1 flex-shrink-0" />
+                  <Mail className="h-6 w-6 text-brand me-4 mt-1 flex-shrink-0" />
                   <div>
                     <h3 className="text-lg font-semibold text-content mb-1">
                       E-mail de Suporte
@@ -193,7 +193,7 @@ const Support = () => {
                 </div>
 
                 <div className="flex items-start pt-4 border-t border-primary-200 dark:border-primary-800">
-                  <MessageCircle className="h-6 w-6 text-brand mr-4 mt-1 flex-shrink-0" />
+                  <MessageCircle className="h-6 w-6 text-brand me-4 mt-1 flex-shrink-0" />
                   <div>
                     <h3 className="text-lg font-semibold text-content mb-1">
                       Feedback e Sugestões

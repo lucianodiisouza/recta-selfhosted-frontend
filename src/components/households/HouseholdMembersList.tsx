@@ -51,10 +51,10 @@ export const HouseholdMembersList = ({
   return (
     <div className="mb-6">
       <h4 className="text-sm font-medium text-content-secondary mb-3 flex items-center">
-        <Users className="h-4 w-4 mr-2 text-brand" />
+        <Users className="h-4 w-4 me-2 text-brand" />
         Membros ({totalCount})
         {pendingCount > 0 && (
-          <span className="ml-2 text-xs font-light text-content-tertiary">
+          <span className="ms-2 text-xs font-light text-content-tertiary">
             ({activeCount} ativos, {pendingCount} pendentes)
           </span>
         )}

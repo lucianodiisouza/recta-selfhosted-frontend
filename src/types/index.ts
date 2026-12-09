@@ -99,6 +99,7 @@ export interface Account {
   closingDay?: number; // Dia de fechamento da fatura (1-31)
   bestDayOffset?: number; // Dias antes do vencimento para o melhor dia de compra (1-30)
   linkedAccountId?: string; // ID da conta bancária vinculada (para herdar cor)
+  excludeFromTotal?: boolean; // Saldo não entra no saldo total (ex.: reserva de emergência, fdbk #207)
   // Campos para contas compartilhadas
   isPersonal?: boolean; // true se for conta pessoal compartilhada
   accountOwnerId?: string | null; // ID do dono da conta (null para contas da household, userId para contas compartilhadas)
@@ -147,6 +148,8 @@ export interface TransactionsContextType {
   addTransaction: (transaction: Omit<Transaction, 'id' | 'userId'>) => Promise<void>;
   updateTransaction: (id: string, transaction: Partial<Transaction>) => Promise<void>;
   deleteTransaction: (id: string) => Promise<void>;
+  /** Deletes the installment purchase of this transaction in one request (fdbk #234). */
+  deleteInstallments: (transactionId: string, scope: 'all' | 'subsequent') => Promise<void>;
   addCategory: (category: Omit<Category, 'id' | 'userId'>) => Promise<void>;
   updateCategory: (id: string, category: Partial<Category>) => Promise<void>;
   deleteCategory: (id: string) => Promise<void>;

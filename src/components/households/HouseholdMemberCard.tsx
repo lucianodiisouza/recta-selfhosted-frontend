@@ -85,7 +85,7 @@ export const HouseholdMemberCard = ({
             {!isPending && item.userId === currentUser?.id && 
               ((item.sharedAccountIds && item.sharedAccountIds.length > 0) || item.allowPersonalAccountAccess) && (
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-light border border-green-300 dark:border-green-700 text-positive">
-                  <Wallet className="h-3 w-3 mr-1" />
+                  <Wallet className="h-3 w-3 me-1" />
                   {item.sharedAccountIds && item.sharedAccountIds.length > 0 
                     ? t.sharedAccountsCount.replace('{{count}}', item.sharedAccountIds.length.toString())
                     : t.allAccountsShared}
@@ -100,12 +100,12 @@ export const HouseholdMemberCard = ({
               }`}>
                 {isExpired ? (
                   <>
-                    <Clock className="h-3 w-3 mr-1" />
+                    <Clock className="h-3 w-3 me-1" />
                     Expirado
                   </>
                 ) : (
                   <>
-                    <Hourglass className="h-3 w-3 mr-1" />
+                    <Hourglass className="h-3 w-3 me-1" />
                     Pendente
                   </>
                 )}
@@ -119,7 +119,7 @@ export const HouseholdMemberCard = ({
           </div>
         </div>
       </div>
-      <div className="flex items-center space-x-2 flex-shrink-0 ml-3">
+      <div className="flex items-center space-x-2 flex-shrink-0 ms-3">
         {/* Personal Account Access Status - Only for current user */}
         {!isPending && item.userId === currentUser?.id && (
           <div className="flex items-center space-x-2 px-2 py-1 border border-line-subtle rounded-lg">

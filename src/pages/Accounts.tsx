@@ -51,14 +51,17 @@ import { AccountsSkeleton } from "../components/PageSkeletons";
 import { getAccountBalance } from "../utils/accountBalance";
 import TransactionModal from "../components/TransactionModal";
 import ConfirmModal from "../components/ConfirmModal";
-import { CategoryName, getCategoryDisplayName, TransactionType, getCategoryIconName } from "../lib/enums";
+import InstallmentDeleteModal from "../components/InstallmentDeleteModal";
+import { CategoryName, getCategoryDisplayName, TransactionType, getCategoryIconName, type CustomCategoryInfo } from "../lib/enums";
 import { EmptyState } from "../components/EmptyState";
 import type React from "react";
 
 const Accounts = () => {
-  const { accounts: allAccounts, deleteAccount, deleteTransaction, updateTransaction, loading, customCategories } = useTransactions();
+  const { accounts: allAccounts, deleteAccount, deleteTransaction, deleteInstallments, updateTransaction, loading, customCategories } = useTransactions();
   const { baseCurrency } = useCurrency();
   const { t, locale } = useI18n();
+  // Same lookup shape the category helpers expect (see TransactionsContext)
+  const translations = t as unknown as Record<string, string>;
   const { registerHandler, unregisterHandler } = useCommandMenu();
   const { householdId } = useDefaultHousehold();
   const { data: currentUser } = useAuthUser();
@@ -88,6 +91,7 @@ const Accounts = () => {
     isOpen: false,
     account: null,
   });
+  const [installmentDeleteTarget, setInstallmentDeleteTarget] = useState<Transaction | null>(null);
   const [confirmDeleteModal, setConfirmDeleteModal] = useState<{
     isOpen: boolean;
     transactionId: string | null;
@@ -175,7 +179,7 @@ const Accounts = () => {
   const transactions = useMemo(() => {
     if (!transactionsData?.data) return [];
     return transactionsData.data
-      .map((t: any) => {
+      .map((t: any): Transaction | null => {
         // Check if it's a transfer or allocation
         if (t.type === 'TRANSFER' || t.type === 'ALLOCATION') {
           let parsedDate: Date;
@@ -200,7 +204,7 @@ const Accounts = () => {
             description: t.description,
             amount: typeof t.amount === 'string' ? parseFloat(t.amount) : Number(t.amount),
             type: t.type === 'TRANSFER' ? TransactionType.TRANSFER : TransactionType.ALLOCATION,
-            category: getCategoryDisplayName(categoryName, t as Record<string, string>, customCategories),
+            category: getCategoryDisplayName(categoryName, translations, customCategories as CustomCategoryInfo[]),
             date: parsedDate,
             paid: t.paid,
             accountId: t.accountId,
@@ -242,7 +246,7 @@ const Accounts = () => {
           description: t.description,
           amount: typeof t.amount === 'string' ? parseFloat(t.amount) : Number(t.amount),
           type: transactionType,
-          category: t.categoryName ? getCategoryDisplayName(t.categoryName as CategoryName, t as Record<string, string>, customCategories) : '',
+          category: t.categoryName ? getCategoryDisplayName(t.categoryName as CategoryName, translations, customCategories as CustomCategoryInfo[]) : '',
           date: parsedDate,
           paid: t.paid,
           accountId: t.accountId,
@@ -258,7 +262,7 @@ const Accounts = () => {
         };
       })
       .filter((t): t is Transaction => t !== null);
-  }, [transactionsData, customCategories]);
+  }, [transactionsData, customCategories, translations]);
 
   // Helper function to get icon component for category
   const getCategoryIcon = useCallback((categoryName: string | undefined, customCategories?: Array<{ id: string; name: string; icon?: string | null }>) => {
@@ -511,7 +515,7 @@ const Accounts = () => {
 
   const totalBalance = useMemo(() => {
     return accounts.reduce((sum, account) => {
-      if (account.type === "CREDIT") {
+      if (account.type === "CREDIT" || account.excludeFromTotal) {
         return sum;
       }
       const balances = getAccountBalance(account);
@@ -535,10 +539,24 @@ const Accounts = () => {
 
   const handleDeleteClick = (e: React.MouseEvent, transaction: Transaction) => {
     e.stopPropagation();
+    // fdbk #234: an installment asks whether to delete only it or the whole purchase
+    if (transaction.installmentId) {
+      setInstallmentDeleteTarget(transaction);
+      return;
+    }
     setConfirmDeleteModal({
       isOpen: true,
       transactionId: transaction.id || null,
     });
+  };
+
+  const handleDeleteInstallments = async (scope: "all" | "subsequent") => {
+    if (!installmentDeleteTarget?.id) return;
+    try {
+      await deleteInstallments(installmentDeleteTarget.id, scope);
+    } catch (err: unknown) {
+      // Error deleting installments
+    }
   };
 
   const handleConfirmDeleteTransaction = async () => {
@@ -662,7 +680,7 @@ const Accounts = () => {
         selectedMonth={selectedMonth}
         householdMembers={householdMembers}
         currentUserId={currentUser?.id}
-        t={t}
+        t={translations}
       />
 
       {/* Resumo Consolidado */}
@@ -705,7 +723,7 @@ const Accounts = () => {
                   mode: "deallocate",
                 });
               }}
-              t={t}
+              t={translations}
             />
           </div>
 
@@ -774,7 +792,7 @@ const Accounts = () => {
                     totalCount={transactionsData?.pagination?.total}
                     currentCount={transactions.length}
                     onLoadMore={handleLoadMore}
-                    t={t}
+                    t={translations}
                   />
                 )}
               </div>
@@ -893,6 +911,17 @@ const Accounts = () => {
         variant="danger"
       />
 
+      <InstallmentDeleteModal
+        isOpen={installmentDeleteTarget !== null}
+        onClose={() => setInstallmentDeleteTarget(null)}
+        onDeleteOnly={() => {
+          if (installmentDeleteTarget?.id) deleteTransaction(installmentDeleteTarget.id).catch(() => undefined);
+        }}
+        onDeleteAll={() => void handleDeleteInstallments("all")}
+        onDeleteSubsequent={() => void handleDeleteInstallments("subsequent")}
+        installmentNumber={installmentDeleteTarget?.installmentNumber}
+      />
+
       {/* Modal de Novidades */}
       {isHelpModalOpen && createPortal(
         <div className="fixed inset-0 z-50 overflow-y-auto">
@@ -929,7 +958,7 @@ const Accounts = () => {
                   <p>
                     {t.accountsHelper2 || "Agora você pode visualizar suas contas bancárias de forma mais organizada:"}
                   </p>
-                  <ul className="space-y-2 ml-4 list-disc">
+                  <ul className="space-y-2 ms-4 list-disc">
                     <li>
                       {t.accountsHelper3 || "Seletor de contas no topo para navegação rápida"}
                     </li>

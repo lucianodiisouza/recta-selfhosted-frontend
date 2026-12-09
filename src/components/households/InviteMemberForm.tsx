@@ -35,7 +35,7 @@ export const InviteMemberForm = ({
   return (
     <div className="mb-6">
       <h4 className="text-sm font-medium text-content-secondary mb-4 flex items-center">
-        <UserPlus className="h-4 w-4 mr-2 text-brand" />
+        <UserPlus className="h-4 w-4 me-2 text-brand" />
         {t.inviteNewMember}
       </h4>
       

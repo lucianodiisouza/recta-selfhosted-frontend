@@ -71,7 +71,7 @@ export const JoinLinkCard = ({ householdId }: JoinLinkCardProps) => {
   return (
     <section className="mb-6 rounded-2xl bg-surface-sunken p-4 sm:p-5" aria-labelledby="join-link-title">
       <h4 id="join-link-title" className="flex items-center text-sm font-semibold text-content">
-        <Link2 className="h-4 w-4 mr-2 text-brand" aria-hidden="true" />
+        <Link2 className="h-4 w-4 me-2 text-brand" aria-hidden="true" />
         {t.joinLinkTitle}
       </h4>
       <p className="mt-1 text-xs text-content-tertiary">{t.joinLinkHint}</p>

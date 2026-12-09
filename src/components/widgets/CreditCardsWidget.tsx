@@ -111,13 +111,13 @@ export const CreditCardsWidget = ({ accountBalances, blurNumbers = false }: Cred
                 >
                   <CreditCard className="h-4 w-4 sm:h-5 sm:w-5" />
                 </div>
-                <div className="ml-2 min-w-0 flex-1">
+                <div className="ms-2 min-w-0 flex-1">
                   <h3 className="font-semibold text-content text-[15px] truncate">
                     {account.name}
                   </h3>
                   {nextDueDate && (
                     <div className="flex items-center text-xs font-medium text-content-tertiary mt-0.5">
-                      <Calendar className="h-3 w-3 mr-1 flex-shrink-0" />
+                      <Calendar className="h-3 w-3 me-1 flex-shrink-0" />
                       <span className="truncate">{t.date}: {format(nextDueDate, 'dd/MM/yyyy')}</span>
                     </div>
                   )}

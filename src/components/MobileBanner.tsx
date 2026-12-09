@@ -77,7 +77,7 @@ const MobileBanner = () => {
   const isAndroid = storeToOffer() === 'android';
 
   return (
-    <div className="xl:hidden fixed left-0 right-0 z-30 p-4 bottom-[calc(56px+env(safe-area-inset-bottom,0px))]">
+    <div className="xl:hidden fixed start-0 end-0 z-30 p-4 bottom-[calc(56px+env(safe-area-inset-bottom,0px))]">
       <div className="max-w-lg mx-auto bg-surface-elevated/95 backdrop-blur-xl ring-1 ring-line-subtle rounded-2xl shadow-floating">
         <div className="flex flex-col gap-3 p-4">
           <div className="flex items-start gap-3">

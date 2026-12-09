@@ -163,17 +163,17 @@ export function InvitesNotification({ onInviteClick }: InvitesNotificationProps)
       >
         <Bell className="h-5 w-5" />
         {hasNewNotifications && (
-          <span className="absolute top-1 right-1 h-2 w-2 bg-red-500 rounded-full"></span>
+          <span className="absolute top-1 end-1 h-2 w-2 bg-red-500 rounded-full"></span>
         )}
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 h-5 w-5 bg-primary-600 text-white text-xs rounded-full flex items-center justify-center font-medium">
+          <span className="absolute -top-1 -end-1 h-5 w-5 bg-primary-600 text-white text-xs rounded-full flex items-center justify-center font-medium">
             {unreadCount}
           </span>
         )}
       </button>
 
       {isDropdownOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-surface-elevated border border-line rounded-lg shadow-xl z-50 max-h-[500px] overflow-y-auto">
+        <div className="absolute end-0 mt-2 w-80 sm:w-96 bg-surface-elevated border border-line rounded-lg shadow-xl z-50 max-h-[500px] overflow-y-auto">
           <NotificationDropdownHeader
             unreadCount={unreadCount}
             totalCount={allNotifications.length}

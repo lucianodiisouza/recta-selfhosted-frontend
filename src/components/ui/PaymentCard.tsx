@@ -77,7 +77,7 @@ export const PaymentCard = ({ title, subtitle, amount, type, color, showChip, co
       {/* Hairline edge (an overlay, so a selection ring on the card stays outside) */}
       <span className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-white/15" aria-hidden="true" />
       {/* Radial shine in the top corner */}
-      <span className="pointer-events-none absolute -right-16 -top-24 h-52 w-52 rounded-full bg-white/15 blur-2xl" aria-hidden="true" />
+      <span className="pointer-events-none absolute -end-16 -top-24 h-52 w-52 rounded-full bg-white/15 blur-2xl" aria-hidden="true" />
       <div className="relative flex items-start justify-between">
         {showChip && !compact ? (
           <span className="h-8 w-[42px] rounded-md bg-gradient-to-b from-[#F4E7B0] to-[#C9A94E] shadow-inner" aria-hidden="true" />

@@ -643,7 +643,7 @@ const RecurringTransactions = () => {
                   {...register('isActive')}
                   className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
                 />
-                <label className="ml-2 block text-sm font-light text-content">
+                <label className="ms-2 block text-sm font-light text-content">
                   {t.activate}
                 </label>
               </div>

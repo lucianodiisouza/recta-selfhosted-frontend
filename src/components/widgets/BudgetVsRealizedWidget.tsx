@@ -200,8 +200,10 @@ export const BudgetVsRealizedWidget = ({ selectedMonth, blurNumbers = false }: B
                 {budget.remaining !== 0 && (
                   <div>
                     <span className={`font-medium ${budget.remaining > 0 ? 'text-positive' : 'text-negative'} ${blurNumbers ? 'demo-blur' : ''}`}>
-                      {budget.remaining > 0 ? '+' : ''}
-                      {blurNumbers ? '••••' : formatCurrency(budget.remaining, baseCurrency)}
+                      <bdi dir="ltr">
+                        {budget.remaining > 0 ? '+' : ''}
+                        {blurNumbers ? '••••' : formatCurrency(budget.remaining, baseCurrency)}
+                      </bdi>
                     </span>
                   </div>
                 )}

@@ -12,7 +12,7 @@ interface AccountSelectorProps {
   onAddAccount: () => void;
   baseCurrency: string;
   selectedMonth: Date;
-  householdMembers?: Array<{ userId: string; user?: { displayName?: string; email?: string } }>;
+  householdMembers?: Array<{ userId: string; user?: { displayName?: string | null; email?: string } }>;
   currentUserId?: string;
   t: Record<string, string>;
 }

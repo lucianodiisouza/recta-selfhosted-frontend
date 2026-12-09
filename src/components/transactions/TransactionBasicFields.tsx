@@ -6,10 +6,10 @@ import { TransactionFormData } from '../../schemas';
 import { TransactionType, AccountType } from '../../lib/enums';
 import { formatCurrency } from '../../utils/format';
 import { parseCurrencyValue } from '../../utils/currency';
-import { getAvailableBalance } from '../../utils/accountBalance';
+import { getAvailableBalance, expenseDebitToValidate } from '../../utils/accountBalance';
 import CategoryCombobox from '../CategoryCombobox';
 import { DatePicker } from '../DatePicker';
-import type { Account } from '../../types';
+import type { Account, Transaction } from '../../types';
 
 interface TransactionBasicFieldsProps {
   control: Control<TransactionFormData>;
@@ -25,6 +25,8 @@ interface TransactionBasicFieldsProps {
   /** Trava só o valor (ex.: transferência existente, cujo valor não se edita). */
   amountLocked?: boolean;
   householdId?: string;
+  /** Transação em edição: o valor já debitado não conta de novo no aviso de saldo (fdbk #211). */
+  editingTransaction?: Transaction | null;
 }
 
 export const TransactionBasicFields = ({
@@ -40,6 +42,7 @@ export const TransactionBasicFields = ({
   disabled = false,
   amountLocked = false,
   householdId,
+  editingTransaction,
 }: TransactionBasicFieldsProps) => {
   const amountDisabled = disabled || amountLocked;
   const { t } = useI18n();
@@ -102,12 +105,12 @@ export const TransactionBasicFields = ({
             const selectedAccount = accounts.find(a => a.id === selectedAccountId);
             if (selectedAccount && selectedAccount.type !== AccountType.CREDIT) {
               const availableBalance = getAvailableBalance(selectedAccount);
-              const isOverBalance = transactionAmount > availableBalance;
+              const isOverBalance = expenseDebitToValidate(transactionAmount, selectedAccountId, editingTransaction) > availableBalance;
               return (
                 <p className={`mt-1.5 text-center text-xs ${isOverBalance ? 'text-negative font-medium' : 'text-content-tertiary'}`}>
                   {t.availableBalance}: {formatCurrency(availableBalance, baseCurrency)}
                   {isOverBalance && (
-                    <span className="ml-2">({t.insufficientAvailableBalance})</span>
+                    <span className="ms-2">({t.insufficientAvailableBalance})</span>
                   )}
                 </p>
               );

@@ -23,6 +23,7 @@ export interface Account {
   closingDay?: number;
   bestDayOffset?: number;
   linkedAccountId?: string;
+  excludeFromTotal?: boolean; // Fica fora do saldo total (fdbk #207)
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -154,6 +155,8 @@ export function useCreateAccount() {
       dueDay?: number;
       closingDay?: number;
       bestDayOffset?: number;
+      linkedAccountId?: string;
+      excludeFromTotal?: boolean;
     }) => {
       const response = await apiClient.post<Account>('/accounts', data);
       return response.data!;

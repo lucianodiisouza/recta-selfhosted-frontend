@@ -290,7 +290,7 @@ export function MonthlyRecapModal({ isOpen, onClose, householdId, month }: Month
                     <TrendingDown className="text-red-400" size={20} />
                   )}
                   <span className={`text-xl font-bold ${recap.comparison.incomeChange >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-                    {recap.comparison.incomeChange >= 0 ? '+' : ''}{recap.comparison.incomeChange.toFixed(1)}%
+                    <bdi dir="ltr">{recap.comparison.incomeChange >= 0 ? '+' : ''}{recap.comparison.incomeChange.toFixed(1)}%</bdi>
                   </span>
                 </div>
               </div>
@@ -303,7 +303,7 @@ export function MonthlyRecapModal({ isOpen, onClose, householdId, month }: Month
                     <TrendingUp className="text-red-400" size={20} />
                   )}
                   <span className={`text-xl font-bold ${recap.comparison.expenseChange <= 0 ? 'text-green-400' : 'text-red-400'}`}>
-                    {recap.comparison.expenseChange >= 0 ? '+' : ''}{recap.comparison.expenseChange.toFixed(1)}%
+                    <bdi dir="ltr">{recap.comparison.expenseChange >= 0 ? '+' : ''}{recap.comparison.expenseChange.toFixed(1)}%</bdi>
                   </span>
                 </div>
               </div>
@@ -436,7 +436,7 @@ export function MonthlyRecapModal({ isOpen, onClose, householdId, month }: Month
     >
       <div className="relative w-full max-w-md h-[90vh] max-h-[800px] mx-4 sm:mx-auto">
         {/* Progress bar */}
-        <div className="absolute top-0 left-0 right-0 h-1 bg-white/20 z-10">
+        <div className="absolute top-0 start-0 end-0 h-1 bg-white/20 z-10">
           <div
             className="h-full bg-white transition-all duration-300"
             style={{ width: `${progress}%` }}
@@ -450,14 +450,14 @@ export function MonthlyRecapModal({ isOpen, onClose, householdId, month }: Month
             showConfetti();
             onClose();
           }}
-          className="absolute top-4 right-4 z-30 p-2 rounded-full bg-black/20 hover:bg-black/40 backdrop-blur-sm transition-all active:scale-95"
+          className="absolute top-4 end-4 z-30 p-2 rounded-full bg-black/20 hover:bg-black/40 backdrop-blur-sm transition-all active:scale-95"
           aria-label={t.close}
         >
           <X size={20} className="text-white" />
         </button>
 
         {/* Slide counter */}
-        <div className="absolute top-4 left-4 z-30 px-3 py-1 rounded-full bg-black/20 backdrop-blur-sm text-white text-sm">
+        <div className="absolute top-4 start-4 z-30 px-3 py-1 rounded-full bg-black/20 backdrop-blur-sm text-white text-sm">
           {currentSlide + 1} / {slides.length}
         </div>
 
@@ -465,9 +465,10 @@ export function MonthlyRecapModal({ isOpen, onClose, householdId, month }: Month
         <div
           className={`h-full bg-gradient-to-br ${currentSlideData.gradient} p-6 sm:p-8 flex flex-col items-center justify-center text-white relative overflow-hidden transition-all duration-300`}
           onClick={(e) => {
-            // Click na área direita avança, esquerda volta
+            // Click na área do fim (direita, ou esquerda em RTL) avança; do início volta
             const rect = e.currentTarget.getBoundingClientRect();
-            const clickX = e.clientX - rect.left;
+            const fromLeft = e.clientX - rect.left;
+            const clickX = document.documentElement.dir === 'rtl' ? rect.width - fromLeft : fromLeft;
             const width = rect.width;
             
             if (clickX > width * 0.7 && currentSlide < slides.length - 1) {
@@ -494,7 +495,7 @@ export function MonthlyRecapModal({ isOpen, onClose, householdId, month }: Month
           </div>
 
           {/* Navigation */}
-          <div className="absolute bottom-6 sm:bottom-8 left-4 sm:left-8 right-4 sm:right-8 flex items-center justify-between gap-4 z-20">
+          <div className="absolute bottom-6 sm:bottom-8 start-4 sm:start-8 end-4 sm:end-8 flex items-center justify-between gap-4 z-20">
             <button
               onClick={(e) => {
                 e.stopPropagation();
@@ -504,7 +505,7 @@ export function MonthlyRecapModal({ isOpen, onClose, householdId, month }: Month
               className="p-3 sm:p-4 rounded-full bg-white/20 hover:bg-white/30 disabled:opacity-30 disabled:cursor-not-allowed transition-all active:scale-95 shadow-lg backdrop-blur-sm border border-white/20"
               aria-label="Slide anterior"
             >
-              <ChevronLeft size={24} className="text-white" />
+              <ChevronLeft size={24} className="text-white rtl:-scale-x-100" />
             </button>
 
             <div className="flex gap-2 items-center flex-1 justify-center max-w-xs overflow-x-auto px-2">
@@ -533,7 +534,7 @@ export function MonthlyRecapModal({ isOpen, onClose, householdId, month }: Month
               className="p-3 sm:p-4 rounded-full bg-white/20 hover:bg-white/30 transition-all active:scale-95 shadow-lg backdrop-blur-sm border border-white/20"
               aria-label={currentSlide === slides.length - 1 ? "Fechar" : "Próximo slide"}
             >
-              <ChevronRight size={24} className="text-white" />
+              <ChevronRight size={24} className="text-white rtl:-scale-x-100" />
             </button>
           </div>
 
@@ -584,7 +585,7 @@ function QuizQuestionSlide({ question, answer, onAnswer }: QuizQuestionSlideProp
                 }
               }}
               disabled={hasAnswered}
-              className={`w-full p-4 rounded-lg text-left transition-all ${
+              className={`w-full p-4 rounded-lg text-start transition-all ${
                 hasAnswered
                   ? isSelected
                     ? isCorrectOption

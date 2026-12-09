@@ -73,8 +73,11 @@ export const MoneyText = ({ value, currency, sign = 'auto', tone = 'neutral', si
   const color = tone === 'semantic' ? (amount > 0 ? 'text-positive' : amount < 0 ? 'text-negative' : 'text-content') : undefined;
   return (
     <span className={cn('font-rounded tabular-nums whitespace-nowrap', sizes[size], color, isBlurred && 'demo-blur', className)}>
-      {prefix}
-      {formatted}
+      {/* Isolated LTR so the sign stays in front of the amount in RTL layouts. */}
+      <bdi dir="ltr">
+        {prefix}
+        {formatted}
+      </bdi>
     </span>
   );
 };

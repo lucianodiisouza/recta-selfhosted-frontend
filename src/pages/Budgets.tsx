@@ -158,7 +158,7 @@ const Budgets = () => {
           setIsModalOpen(true);
         }}
         onDelete={handleDelete}
-        t={t}
+        t={t as unknown as Record<string, string>}
       />
 
       <BudgetModal

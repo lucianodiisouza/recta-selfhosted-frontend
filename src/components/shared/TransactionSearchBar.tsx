@@ -39,7 +39,7 @@ export const TransactionSearchBar = ({
 
   return (
     <div className={`relative ${className}`}>
-      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+      <div className="absolute inset-y-0 start-0 ps-3 flex items-center pointer-events-none">
         <Search className="h-5 w-5 text-gray-400" />
       </div>
       <input
@@ -48,14 +48,14 @@ export const TransactionSearchBar = ({
         onChange={(e) => setInputValue(e.target.value)}
         placeholder={placeholder}
         disabled={disabled}
-        className={`block w-full pl-10 pr-10 py-2 border border-line rounded-lg bg-surface-elevated text-content placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-primary-500 focus:border-transparent ${
+        className={`block w-full ps-10 pe-10 py-2 border border-line rounded-lg bg-surface-elevated text-content placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-primary-500 focus:border-transparent ${
           disabled ? 'bg-gray-100 dark:bg-gray-900/50 text-content-tertiary cursor-not-allowed' : ''
         }`}
       />
       {inputValue && (
         <button
           onClick={handleClear}
-          className="absolute inset-y-0 right-0 pr-3 flex items-center"
+          className="absolute inset-y-0 end-0 pe-3 flex items-center"
           aria-label="Limpar busca"
         >
           <X className="h-5 w-5 text-gray-400 hover:text-content-secondary" />

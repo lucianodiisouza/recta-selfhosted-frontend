@@ -54,6 +54,8 @@ import DeleteUserAccountModal from "../components/DeleteUserAccountModal";
 import ResetAccountModal from "../components/ResetAccountModal";
 import ConfirmModal from "../components/ConfirmModal";
 import AppLockSettings from "../components/AppLockSettings";
+import McpIntegrationsSettings from "../components/mcp/McpIntegrationsSettings";
+import { MCP_ENABLED } from "../config/mcp";
 import {
   useDefaultHousehold,
 } from "../hooks/useDefaultHousehold";
@@ -409,7 +411,7 @@ const SettingsPage = () => {
       <PageHeader
         title={
           <span className="flex items-center">
-            <Settings className="h-6 w-6 sm:h-8 sm:w-8 mr-2 sm:mr-3" />
+            <Settings className="h-6 w-6 sm:h-8 sm:w-8 me-2 sm:me-3" />
             {t.settings}
           </span>
         }
@@ -419,7 +421,7 @@ const SettingsPage = () => {
       {/* Perfil - Bloqueado */}
       <div className="surface-card p-4 sm:p-6 mb-4 sm:mb-6">
         <h2 className="card-title mb-4 flex items-center">
-          <User className="h-5 w-5 mr-2" />
+          <User className="h-5 w-5 me-2" />
           {t.profile}
         </h2>
 
@@ -441,10 +443,10 @@ const SettingsPage = () => {
                     type="text"
                     value=""
                     disabled
-                    className="block w-full px-3 py-2.5 border border-line-subtle rounded-md bg-surface text-content-tertiary cursor-not-allowed pr-10 font-light"
+                    className="block w-full px-3 py-2.5 border border-line-subtle rounded-md bg-surface text-content-tertiary cursor-not-allowed pe-10 font-light"
                     placeholder={t.avatar}
                   />
-                  <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                  <div className="absolute inset-y-0 end-0 flex items-center pe-3 pointer-events-none">
                     <Lock className="h-4 w-4 text-content-tertiary" />
                   </div>
                 </div>
@@ -465,11 +467,11 @@ const SettingsPage = () => {
                   onChange={(e) => setDisplayName(e.target.value)}
                   onBlur={handleUpdateName}
                   onKeyDown={(e) => e.key === "Enter" && handleUpdateName()}
-                  className="field-control pr-10 font-light tracking-tight"
+                  className="field-control pe-10 font-light tracking-tight"
                   placeholder={t.name}
                 />
                 {isSavingName && (
-                  <div className="absolute inset-y-0 right-0 flex items-center pr-3">
+                  <div className="absolute inset-y-0 end-0 flex items-center pe-3">
                     <RefreshCcw className="h-4 w-4 text-primary-500 animate-spin" />
                   </div>
                 )}
@@ -491,7 +493,7 @@ const SettingsPage = () => {
                 <div className="flex-shrink-0">
                   <Info className="h-5 w-5 text-info mt-0.5" />
                 </div>
-                <div className="ml-3">
+                <div className="ms-3">
                   <h3 className="text-sm font-medium text-info mb-1">
                     {t.privacyNotice}
                   </h3>
@@ -508,10 +510,13 @@ const SettingsPage = () => {
       {/* Bloqueio com PIN neste navegador (fdbk #110) */}
       <AppLockSettings />
 
+      {/* Integrações com assistentes de IA (MCP remoto), atrás de VITE_MCP_ENABLED até o lançamento */}
+      {MCP_ENABLED && <McpIntegrationsSettings />}
+
       {/* Instalação do App */}
       <div className="surface-card p-4 sm:p-6 mb-4 sm:mb-6">
         <h2 className="card-title mb-4 flex items-center">
-          <Download className="h-5 w-5 mr-2" />
+          <Download className="h-5 w-5 me-2" />
           {t.installApp || "Instalar App"}
         </h2>
         <p className="text-sm font-light text-content-tertiary mb-4">
@@ -522,7 +527,7 @@ const SettingsPage = () => {
         {isInstalled ? (
           <div className="border border-positive/25 rounded-lg p-4">
             <div className="flex items-center">
-              <Check className="h-5 w-5 text-positive mr-2" />
+              <Check className="h-5 w-5 text-positive me-2" />
               <p className="text-sm font-light text-positive">
                 {t.pwaInstalled || "App instalado com sucesso!"}
               </p>
@@ -580,9 +585,9 @@ const SettingsPage = () => {
       <div className="surface-card p-4 sm:p-6 mb-4 sm:mb-6">
         <h2 className="card-title mb-4 flex items-center">
           {theme === "dark" ? (
-            <Moon className="h-5 w-5 mr-2" />
+            <Moon className="h-5 w-5 me-2" />
           ) : (
-            <Sun className="h-5 w-5 mr-2" />
+            <Sun className="h-5 w-5 me-2" />
           )}
           {t.appearance}
         </h2>
@@ -609,7 +614,7 @@ const SettingsPage = () => {
             <span
               className={`
                 inline-block h-4 w-4 transform rounded-full bg-white transition-transform
-                ${theme === "dark" ? "translate-x-6" : "translate-x-1"}
+                ${theme === "dark" ? "translate-x-6 rtl:-translate-x-6" : "translate-x-1 rtl:-translate-x-1"}
               `}
             />
           </button>
@@ -619,7 +624,7 @@ const SettingsPage = () => {
       {/* Categorias personalizadas */}
       <div className="surface-card p-4 sm:p-6 mb-4 sm:mb-6">
         <h2 className="card-title mb-4 flex items-center">
-          <Tag className="h-5 w-5 mr-2" />
+          <Tag className="h-5 w-5 me-2" />
           {t.manageCategories}
         </h2>
         <p className="text-sm font-light text-content-tertiary mb-4">
@@ -759,7 +764,7 @@ const SettingsPage = () => {
       {/* Moeda Base */}
       <div className="surface-card p-4 sm:p-6 mb-4 sm:mb-6">
         <h2 className="card-title mb-4 flex items-center">
-          <DollarSign className="h-5 w-5 mr-2" />
+          <DollarSign className="h-5 w-5 me-2" />
           {t.baseCurrency}
         </h2>
         <p className="text-sm font-light text-content-tertiary mb-4">
@@ -783,7 +788,7 @@ const SettingsPage = () => {
       {/* Idioma */}
       <div className="surface-card p-4 sm:p-6 mb-4 sm:mb-6">
         <h2 className="card-title mb-4 flex items-center">
-          <Languages className="h-5 w-5 mr-2" />
+          <Languages className="h-5 w-5 me-2" />
           {t.language}
         </h2>
         <p className="text-sm font-light text-content-tertiary mb-4">
@@ -807,7 +812,7 @@ const SettingsPage = () => {
       {/* País */}
       <div className="surface-card p-4 sm:p-6 mb-4 sm:mb-6">
         <h2 className="card-title mb-4 flex items-center">
-          <Globe className="h-5 w-5 mr-2" />
+          <Globe className="h-5 w-5 me-2" />
           {t.country}
         </h2>
         <p className="text-sm font-light text-content-tertiary mb-4">
@@ -831,7 +836,7 @@ const SettingsPage = () => {
       {/* Reiniciar Onboarding */}
       <div className="bg-surface-elevated border border-amber-200 dark:border-amber-800 rounded-lg p-4 sm:p-6 mb-4 sm:mb-6">
         <h2 className="card-title mb-4 flex items-center">
-          <RefreshCcw className="h-5 w-5 mr-2 text-amber-500" />
+          <RefreshCcw className="h-5 w-5 me-2 text-amber-500" />
           {t.restartOnboarding}
         </h2>
         <p className="text-sm font-light text-content-tertiary mb-4">
@@ -843,9 +848,9 @@ const SettingsPage = () => {
           className="inline-flex items-center justify-center gap-2 h-11 px-5 text-[15px] font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-surface-elevated text-content border border-line hover:bg-surface-sunken"
         >
           {isRestartingOnboarding ? (
-            <Check className="h-4 w-4 mr-2 animate-spin" />
+            <Check className="h-4 w-4 me-2 animate-spin" />
           ) : (
-            <RefreshCcw className="h-4 w-4 mr-2" />
+            <RefreshCcw className="h-4 w-4 me-2" />
           )}
           {t.restartOnboardingButton}
         </button>
@@ -854,7 +859,7 @@ const SettingsPage = () => {
       {/* Referrals / Convites */}
       <div className="surface-card p-4 sm:p-6 mb-4 sm:mb-6">
         <h2 className="card-title mb-4 flex items-center">
-          <UserPlus className="h-5 w-5 mr-2" />
+          <UserPlus className="h-5 w-5 me-2" />
           {t.referralCount}
         </h2>
         <p className="text-sm font-light text-content-tertiary mb-4">
@@ -879,12 +884,12 @@ const SettingsPage = () => {
               >
                 {linkCopied ? (
                   <>
-                    <Check className="h-4 w-4 mr-2" />
+                    <Check className="h-4 w-4 me-2" />
                     {t.inviteLinkCopied}
                   </>
                 ) : (
                   <>
-                    <Copy className="h-4 w-4 mr-2" />
+                    <Copy className="h-4 w-4 me-2" />
                     {t.copyInviteLink}
                   </>
                 )}
@@ -915,7 +920,7 @@ const SettingsPage = () => {
       {/* Feedback */}
       <div className="surface-card p-4 sm:p-6 mb-4 sm:mb-6">
         <h2 className="card-title mb-4 flex items-center">
-          <MessageSquare className="h-5 w-5 mr-2" aria-hidden="true" />
+          <MessageSquare className="h-5 w-5 me-2" aria-hidden="true" />
           {t.feedbackBoardTitle}
         </h2>
         <p className="text-sm font-light text-content-tertiary mb-4">
@@ -927,7 +932,7 @@ const SettingsPage = () => {
           rel="noopener"
           className="inline-flex items-center justify-center gap-2 h-11 px-5 text-[15px] font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-brand-fill text-white hover:bg-brand-fill-hover"
         >
-          <ExternalLink className="h-4 w-4 mr-2" aria-hidden="true" />
+          <ExternalLink className="h-4 w-4 me-2" aria-hidden="true" />
           {t.feedbackBoardLink}
           <span className="sr-only"> {t.feedbackBoardOpensInNewTab}</span>
         </a>
@@ -936,7 +941,7 @@ const SettingsPage = () => {
       {/* Resetar Conta do Recta */}
       <div className="bg-surface-elevated border border-orange-200 dark:border-orange-800 rounded-lg p-4 sm:p-6 mb-4 sm:mb-6">
         <h2 className="card-title mb-4 flex items-center">
-          <RefreshCcw className="h-5 w-5 mr-2 text-orange-500" />
+          <RefreshCcw className="h-5 w-5 me-2 text-orange-500" />
           {t.resetRectaAccount}
         </h2>
         <div className="space-y-4">
@@ -948,7 +953,7 @@ const SettingsPage = () => {
               onClick={() => setIsResetAccountModalOpen(true)}
               className="inline-flex items-center justify-center gap-2 h-11 px-5 text-[15px] font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-negative-soft text-negative-on-soft hover:brightness-95 dark:hover:brightness-125"
             >
-              <RefreshCcw className="h-4 w-4 mr-2" />
+              <RefreshCcw className="h-4 w-4 me-2" />
               {t.resetRectaAccount}
             </button>
           </div>
@@ -958,7 +963,7 @@ const SettingsPage = () => {
       {/* Zona de Perigo - Deletar Conta */}
       <div className="bg-surface-elevated border border-negative/25 rounded-lg p-4 sm:p-6 mb-4 sm:mb-6">
         <h2 className="card-title mb-4 flex items-center">
-          <Trash2 className="h-5 w-5 mr-2 text-negative" />
+          <Trash2 className="h-5 w-5 me-2 text-negative" />
           {t.confirmDelete}
         </h2>
         <div className="space-y-4">
@@ -973,7 +978,7 @@ const SettingsPage = () => {
               onClick={() => setIsDeleteModalOpen(true)}
               className="inline-flex items-center justify-center gap-2 h-11 px-5 text-[15px] font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-negative-fill text-white hover:opacity-90"
             >
-              <Trash2 className="h-4 w-4 mr-2" />
+              <Trash2 className="h-4 w-4 me-2" />
               {t.delete}
             </button>
           </div>
@@ -983,7 +988,7 @@ const SettingsPage = () => {
       {/* Informações do App */}
       <div className="surface-card p-4 sm:p-6">
         <h2 className="card-title mb-4 flex items-center">
-          <Info className="h-5 w-5 mr-2" />
+          <Info className="h-5 w-5 me-2" />
           {t.appInfo}
         </h2>
         <div className="space-y-2">

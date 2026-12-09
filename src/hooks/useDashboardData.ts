@@ -206,7 +206,7 @@ export function useAccountBalances() {
         if (accountId === NO_ACCOUNT_ID) return sum;
         
         const account = accounts.find((a) => a.id === accountId);
-        if (isCreditCard(account?.type)) return sum;
+        if (isCreditCard(account?.type) || account?.excludeFromTotal) return sum;
         
         return sum + balance;
       },
@@ -221,7 +221,7 @@ export function useAccountBalances() {
         if (accountId === NO_ACCOUNT_ID) return sum;
         
         const account = accounts.find((a) => a.id === accountId);
-        if (isCreditCard(account?.type)) return sum;
+        if (isCreditCard(account?.type) || account?.excludeFromTotal) return sum;
         
         return sum + balance;
       },

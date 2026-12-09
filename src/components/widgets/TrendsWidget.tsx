@@ -44,7 +44,7 @@ export const TrendsWidget = ({ trend, blurNumbers = false }: TrendsWidgetProps) 
             <div className="flex items-center flex-shrink-0">
               {trend.incomeTrend === 'up' && (
                 <>
-                  <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-positive mr-1.5 sm:mr-2" />
+                  <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-positive me-1.5 sm:me-2" />
                   <span className={`text-xs sm:text-sm font-rounded font-semibold tabular-nums text-positive whitespace-nowrap ${blurNumbers ? 'demo-blur' : ''}`}>
                     +{Math.abs(trend.incomeChange).toFixed(1)}%
                   </span>
@@ -52,7 +52,7 @@ export const TrendsWidget = ({ trend, blurNumbers = false }: TrendsWidgetProps) 
               )}
               {trend.incomeTrend === 'down' && (
                 <>
-                  <TrendingDown className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-negative mr-1.5 sm:mr-2" />
+                  <TrendingDown className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-negative me-1.5 sm:me-2" />
                   <span className={`text-xs sm:text-sm font-rounded font-semibold tabular-nums text-negative whitespace-nowrap ${blurNumbers ? 'demo-blur' : ''}`}>
                     -{Math.abs(trend.incomeChange).toFixed(1)}%
                   </span>
@@ -60,7 +60,7 @@ export const TrendsWidget = ({ trend, blurNumbers = false }: TrendsWidgetProps) 
               )}
               {trend.incomeTrend === 'stable' && (
                 <>
-                  <Minus className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-content-tertiary mr-1.5 sm:mr-2" />
+                  <Minus className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-content-tertiary me-1.5 sm:me-2" />
                   <span className="text-xs sm:text-sm font-medium text-content-secondary whitespace-nowrap">{t.noChange}</span>
                 </>
               )}
@@ -77,7 +77,7 @@ export const TrendsWidget = ({ trend, blurNumbers = false }: TrendsWidgetProps) 
             <div className="flex items-center flex-shrink-0">
               {trend.expenseTrend === 'up' && (
                 <>
-                  <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-negative mr-1.5 sm:mr-2" />
+                  <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-negative me-1.5 sm:me-2" />
                   <span className={`text-xs sm:text-sm font-rounded font-semibold tabular-nums text-negative whitespace-nowrap ${blurNumbers ? 'demo-blur' : ''}`}>
                     +{Math.abs(trend.expenseChange).toFixed(1)}%
                   </span>
@@ -85,7 +85,7 @@ export const TrendsWidget = ({ trend, blurNumbers = false }: TrendsWidgetProps) 
               )}
               {trend.expenseTrend === 'down' && (
                 <>
-                  <TrendingDown className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-positive mr-1.5 sm:mr-2" />
+                  <TrendingDown className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-positive me-1.5 sm:me-2" />
                   <span className={`text-xs sm:text-sm font-rounded font-semibold tabular-nums text-positive whitespace-nowrap ${blurNumbers ? 'demo-blur' : ''}`}>
                     -{Math.abs(trend.expenseChange).toFixed(1)}%
                   </span>
@@ -93,7 +93,7 @@ export const TrendsWidget = ({ trend, blurNumbers = false }: TrendsWidgetProps) 
               )}
               {trend.expenseTrend === 'stable' && (
                 <>
-                  <Minus className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-content-tertiary mr-1.5 sm:mr-2" />
+                  <Minus className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-content-tertiary me-1.5 sm:me-2" />
                   <span className="text-xs sm:text-sm font-medium text-content-secondary whitespace-nowrap">{t.noChange}</span>
                 </>
               )}
