@@ -4,10 +4,10 @@ import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../context/I18nContext';
 import { useToastContext } from '../context/ToastContext';
 import { Mail, RefreshCw, Send, LogOut, Check } from 'lucide-react';
-import { sendEmailVerification, reload } from 'firebase/auth';
+import { getFirebaseAuth } from '../config/firebase';
 
 export const VerificationModal = () => {
-  const { currentUser, logout } = useAuth();
+  const { currentUser, logout, authMode } = useAuth();
   const { t } = useI18n();
   const { success, error: showError } = useToastContext();
   const [loading, setLoading] = useState(false);
@@ -29,7 +29,12 @@ export const VerificationModal = () => {
 
     setResendLoading(true);
     try {
-      await sendEmailVerification(currentUser);
+      const [{ sendEmailVerification }, auth] = await Promise.all([
+        import('firebase/auth'),
+        getFirebaseAuth(),
+      ]);
+      if (!auth.currentUser) return;
+      await sendEmailVerification(auth.currentUser);
       success(t.verificationEmailSent);
       setCooldown(60);
     } catch (err: any) {
@@ -44,10 +49,14 @@ export const VerificationModal = () => {
 
     setLoading(true);
     try {
-      await reload(currentUser);
-      if (currentUser.emailVerified) {
-        // Force token refresh to ensure Firestore rules recognize the verification
-        await currentUser.getIdToken(true);
+      const [{ reload }, auth] = await Promise.all([
+        import('firebase/auth'),
+        getFirebaseAuth(),
+      ]);
+      if (!auth.currentUser) return;
+      await reload(auth.currentUser);
+      if (auth.currentUser.emailVerified) {
+        await auth.currentUser.getIdToken(true);
         success(t.emailVerifiedSuccess);
         window.location.reload(); 
       } else {
@@ -69,6 +78,8 @@ export const VerificationModal = () => {
     }
   };
 
+  // Local auth has no email-verification flow.
+  if (authMode === 'local') return null;
   if (!currentUser || currentUser.emailVerified) return null;
 
   // Only show for email provider

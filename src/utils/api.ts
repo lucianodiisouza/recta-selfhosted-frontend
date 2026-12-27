@@ -1,8 +1,14 @@
 import axios, { AxiosInstance, AxiosError, AxiosRequestConfig, InternalAxiosRequestConfig } from 'axios';
-import { auth } from '../config/firebase';
+import { getFirebaseAuth, isFirebaseConfigured } from '../config/firebase';
+import {
+  API_BASE_URL,
+  AUTH_EXPIRED_EVENT,
+  clearLocalSession,
+  fetchAuthConfig,
+  getLocalToken,
+} from './authSession';
 
-// Get API base URL from environment variable or default to localhost
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
+export { API_BASE_URL };
 
 export interface ApiResponse<T> {
   success: boolean;
@@ -42,18 +48,19 @@ export interface PaginatedResponse<T> {
 }
 
 /**
- * Get Firebase ID token for authentication
- * Forces token refresh to ensure we have a valid token
+ * Bearer token for API calls: the local JWT in self-hosted mode, the Firebase
+ * ID token otherwise. The mode comes from GET /auth/config (cached).
  */
-async function getAuthToken(forceRefresh = false): Promise<string | null> {
-  const user = auth.currentUser;
-  if (!user) {
-    return null;
+async function getAuthToken(): Promise<string | null> {
+  const { authMode } = await fetchAuthConfig();
+  if (authMode === 'local') {
+    return getLocalToken();
   }
-  
+  if (!isFirebaseConfigured) return null;
   try {
-    return await user.getIdToken(forceRefresh);
-  } catch (error) {
+    const auth = await getFirebaseAuth();
+    return auth.currentUser ? await auth.currentUser.getIdToken() : null;
+  } catch {
     return null;
   }
 }
@@ -98,7 +105,19 @@ axiosInstance.interceptors.response.use(
     // Just return the response as-is
     return response;
   },
-  (error: AxiosError) => {
+  async (error: AxiosError) => {
+    // A rejected local JWT means the session is over: clear it and let the
+    // AuthContext drop the user (PrivateRoute then sends them to /login).
+    if (error.response?.status === 401 && getLocalToken()) {
+      const url = error.config?.url || '';
+      if (!url.includes('/auth/login') && !url.includes('/auth/register')) {
+        const { authMode } = await fetchAuthConfig();
+        if (authMode === 'local') {
+          clearLocalSession();
+          window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT));
+        }
+      }
+    }
     const formatValidationDetails = (details: unknown): string | undefined => {
       if (!details || typeof details !== 'object') return undefined;
       const entries = Object.entries(details as Record<string, unknown>);

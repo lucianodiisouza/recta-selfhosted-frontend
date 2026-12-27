@@ -1,5 +1,4 @@
-import { logEvent, setUserProperties } from 'firebase/analytics';
-import { analytics } from '../config/firebase';
+import { getFirebaseAnalytics, isFirebaseConfigured } from '../config/firebase';
 import { TransactionType } from '../lib/enums';
 
 // Tipo para metadados do analytics
@@ -191,34 +190,32 @@ export const logAnalyticsEvent = (
   eventName: AnalyticsEvent | string,
   eventParams?: Record<string, unknown>
 ): void => {
-  if (!analytics) {
-    // Analytics não está disponível (SSR ou não suportado)
-    return;
-  }
+  // Local/self-hosted builds have no Firebase: analytics is a no-op there and
+  // Firebase is never initialized.
+  if (!isFirebaseConfigured) return;
 
-  try {
-    // Se ainda não definimos as propriedades do usuário nesta sessão, fazemos agora
-    if (!userPropertiesSet) {
-      setUserProperties(analytics, {
-        app_version: cachedMetadata.app_version,
-        browser: cachedMetadata.browser,
-        platform: cachedMetadata.platform,
-        language: cachedMetadata.language,
-        screen_res: cachedMetadata.screen_res
-      });
-      userPropertiesSet = true;
+  void (async () => {
+    try {
+      const analytics = await getFirebaseAnalytics();
+      if (!analytics) return;
+      const { logEvent, setUserProperties } = await import('firebase/analytics');
+
+      if (!userPropertiesSet) {
+        setUserProperties(analytics, {
+          app_version: cachedMetadata.app_version,
+          browser: cachedMetadata.browser,
+          platform: cachedMetadata.platform,
+          language: cachedMetadata.language,
+          screen_res: cachedMetadata.screen_res
+        });
+        userPropertiesSet = true;
+      }
+
+      logEvent(analytics, eventName, { ...cachedMetadata, ...eventParams });
+    } catch {
+      // Silenciosamente falha se analytics não estiver disponível
     }
-
-    // Mescla parâmetros do evento com metadados globais
-    const paramsWithMetadata = {
-      ...cachedMetadata,
-      ...eventParams,
-    };
-    
-    logEvent(analytics, eventName, paramsWithMetadata);
-  } catch (error) {
-    // Silenciosamente falha se analytics não estiver disponível
-  }
+  })();
 };
 
 // Funções específicas para eventos comuns

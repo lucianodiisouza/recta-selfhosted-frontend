@@ -115,14 +115,33 @@ export interface SavingsGoal {
   accountId?: string;
 }
 
-import { User } from 'firebase/auth';
+export type AuthMode = 'local' | 'firebase';
+
+/**
+ * App-level user, independent of the auth provider. In Firebase mode `uid` is
+ * the Firebase UID; in local mode it is the backend user id (the same id
+ * household members carry in `userId`).
+ */
+export interface AppUser {
+  uid: string;
+  id: string;
+  email: string | null;
+  emailVerified: boolean;
+  displayName: string | null;
+  providerData: { providerId: string }[];
+  householdId?: string;
+}
 
 export interface AuthContextType {
-  currentUser: User | null;
-  signup: (email: string, password: string, referralCode?: string) => Promise<{ user: User }>;
-  login: (email: string, password: string) => Promise<{ user: User }>;
-  loginWithGoogle: (referralCode?: string) => Promise<{ user: User }>;
-  loginWithApple: (referralCode?: string) => Promise<{ user: User }>;
+  currentUser: AppUser | null;
+  authMode: AuthMode;
+  /** From GET /auth/config; true when the backend does not report it. */
+  registrationAllowed: boolean;
+  requiresEmailVerification: boolean;
+  signup: (email: string, password: string, referralCode?: string) => Promise<{ user: AppUser }>;
+  login: (email: string, password: string) => Promise<{ user: AppUser }>;
+  loginWithGoogle: (referralCode?: string) => Promise<{ user: AppUser }>;
+  loginWithApple: (referralCode?: string) => Promise<{ user: AppUser }>;
   logout: () => Promise<void>;
 }
 

@@ -15,7 +15,7 @@ This project is maintained by [PrimoDev](https://www.oprimo.dev).
 - **React 18** + **TypeScript**
 - **Vite** – build
 - **Tailwind CSS** – styling
-- **Firebase** – auth (Google, email)
+- **Firebase** – auth (Google, email), or local JWT auth against a self-hosted backend
 - **React Query** – server state
 - **Recharts** – charts
 
@@ -28,7 +28,11 @@ You can serve the built frontend from any static host. Build with `npm run build
 - **[Cloudflare Pages](https://pages.cloudflare.com)** – free tier, global CDN
 - **Any static host** – upload the `dist/` folder; ensure API URL is set at build time
 
-Use the same Firebase project as your backend and restrict allowed domains in the Firebase Console.
+The auth mode is decided by the backend: the app calls `GET /auth/config` and
+uses local email/password JWT auth when it reports `authMode: 'local'`
+(including hiding signup when it reports `registrationAllowed: false`), or
+Firebase otherwise. In Firebase mode, use the same Firebase project as your
+backend and restrict allowed domains in the Firebase Console.
 
 ## How to run
 
@@ -36,7 +40,7 @@ Use the same Firebase project as your backend and restrict allowed domains in th
 
 - Node.js 20+
 - Recta backend running (e.g. from `recta-public-backend` or your own deploy)
-- Firebase project with Authentication enabled (same project as the backend)
+- Firebase project with Authentication enabled (same project as the backend) — only for Firebase auth mode; a backend running `AUTH_MODE=local` needs no Firebase at all
 
 ### 1. Install dependencies
 
@@ -50,18 +54,19 @@ npm install
 cp .env.example .env
 ```
 
-Edit `.env` with your Firebase config and backend URL:
+Edit `.env` with your backend URL and, for Firebase mode, your Firebase config:
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `VITE_FIREBASE_API_KEY` | Yes | Firebase API key |
-| `VITE_FIREBASE_AUTH_DOMAIN` | Yes | e.g. `your-project.firebaseapp.com` |
-| `VITE_FIREBASE_PROJECT_ID` | Yes | Firebase project ID |
-| `VITE_FIREBASE_STORAGE_BUCKET` | Yes | Storage bucket |
-| `VITE_FIREBASE_MESSAGING_SENDER_ID` | Yes | Sender ID |
-| `VITE_FIREBASE_APP_ID` | Yes | Web app ID |
+| `VITE_API_BASE_URL` | Yes | Backend URL, e.g. `http://localhost:3000` (build time) |
+| `VITE_AUTH_MODE` | No | Force `local` or `firebase`; default is whatever `GET /auth/config` reports |
+| `VITE_FIREBASE_API_KEY` | Firebase mode | Firebase API key |
+| `VITE_FIREBASE_AUTH_DOMAIN` | Firebase mode | e.g. `your-project.firebaseapp.com` |
+| `VITE_FIREBASE_PROJECT_ID` | Firebase mode | Firebase project ID |
+| `VITE_FIREBASE_STORAGE_BUCKET` | Firebase mode | Storage bucket |
+| `VITE_FIREBASE_MESSAGING_SENDER_ID` | Firebase mode | Sender ID |
+| `VITE_FIREBASE_APP_ID` | Firebase mode | Web app ID |
 | `VITE_FIREBASE_MEASUREMENT_ID` | No | Analytics (optional) |
-| `VITE_API_BASE_URL` | Yes | Backend URL, e.g. `http://localhost:3000` |
 | `VITE_SENTRY_DSN` | No | Sentry (optional) |
 | `VITE_FLAG_MAINTENANCE` | No | `true` for maintenance mode |
 | `VITE_PREMIUM_FOR_ALL_USERS` | No | Feature flag (optional) |

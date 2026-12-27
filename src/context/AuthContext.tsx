@@ -1,33 +1,42 @@
 import { createContext, useContext, useEffect, useState, ReactNode, useMemo, useCallback, useRef } from 'react';
-import { 
-  signInWithEmailAndPassword, 
-  createUserWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged,
-  GoogleAuthProvider,
-  OAuthProvider,
-  signInWithPopup,
-  User,
-  sendEmailVerification
-} from 'firebase/auth';
-import { auth } from '../config/firebase';
-import { AuthContextType } from '../types';
+import type { User } from 'firebase/auth';
+import { getFirebaseAuth } from '../config/firebase';
+import { AppUser, AuthContextType, AuthMode } from '../types';
 import { analyticsHelpers } from '../utils/analytics';
 import { useSyncAuth } from '../hooks/api/useAuth';
 import { isNetworkError } from '../utils/api';
+import {
+  AUTH_EXPIRED_EVENT,
+  clearLocalSession,
+  fetchAuthConfig,
+  fetchLocalMe,
+  getStoredLocalUser,
+  localLogin,
+  localRegister,
+} from '../utils/authSession';
 import { queryClient } from '../lib/queryClient';
 import { clearUserFromLocalStorage } from '../hooks/api/useUsers';
-import { clearHouseholdFromLocalStorage } from '../utils/householdStorage';
+import {
+  clearHouseholdFromLocalStorage,
+  loadHouseholdFromLocalStorage,
+  saveHouseholdToLocalStorage,
+} from '../utils/householdStorage';
 
-/**
- * Verificar se está em período de manutenção
- * Deve usar a mesma lógica do useMaintenanceMode
- * Controlado pela variável de ambiente VITE_FLAG_MAINTENANCE
- */
 const isMaintenanceMode = (): boolean => {
   const maintenanceFlag = import.meta.env.VITE_FLAG_MAINTENANCE;
   return maintenanceFlag === 'true' || maintenanceFlag === true;
 };
+
+const toAppUser = (user: User): AppUser => ({
+  uid: user.uid,
+  id: user.uid,
+  email: user.email,
+  emailVerified: user.emailVerified,
+  displayName: user.displayName,
+  providerData: user.providerData.map((provider) => ({
+    providerId: provider.providerId,
+  })),
+});
 
 const AuthContext = createContext<AuthContextType>({} as AuthContextType);
 
@@ -38,245 +47,302 @@ interface AuthProviderProps {
 }
 
 export const AuthProvider = ({ children }: AuthProviderProps) => {
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
+  const [authMode, setAuthMode] = useState<AuthMode>('firebase');
+  const [registrationAllowed, setRegistrationAllowed] = useState(true);
+  const [requiresEmailVerification, setRequiresEmailVerification] = useState(true);
   const [loading, setLoading] = useState<boolean>(true);
+  const authModeRef = useRef<AuthMode>('firebase');
   const syncAuth = useSyncAuth();
   const syncAuthRef = useRef(syncAuth);
   syncAuthRef.current = syncAuth;
 
-  const signup = useCallback(async (email: string, password: string, referralCode?: string) => {
-    if (isMaintenanceMode()) {
-      throw new Error('O aplicativo está em manutenção. Por favor, tente novamente mais tarde.');
+  const rememberHousehold = useCallback((user: AppUser) => {
+    if (user.householdId && !loadHouseholdFromLocalStorage()?.id) {
+      saveHouseholdToLocalStorage(user.householdId);
     }
-    const result = await createUserWithEmailAndPassword(auth, email, password);
-    await sendEmailVerification(result.user);
-    analyticsHelpers.logSignup('email');
-    // Sincronizar com backend após criar usuário e processar referral code se fornecido
+  }, []);
+
+  const syncQuietly = useCallback(async (referralCode?: string) => {
     try {
-      await syncAuth.mutateAsync(referralCode);
+      await syncAuthRef.current.mutateAsync(referralCode);
     } catch (error) {
-      // Log apenas como warning se for erro de rede (backend pode estar offline)
-      if (isNetworkError(error)) {
-        // Backend não disponível para sincronização
-      } else {
-        // Error syncing user with backend
+      if (!isNetworkError(error)) {
+        // Backend sync failed; the auth session itself is still valid.
       }
     }
-    return result;
-  }, [syncAuth]);
+  }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
-    if (isMaintenanceMode()) {
-      throw new Error('O aplicativo está em manutenção. Por favor, tente novamente mais tarde.');
-    }
-    const result = await signInWithEmailAndPassword(auth, email, password);
-    analyticsHelpers.logLogin('email');
-    // Sincronizar com backend após login
-    try {
-      await syncAuth.mutateAsync(undefined);
-    } catch (error) {
-      // Log apenas como warning se for erro de rede (backend pode estar offline)
-      if (isNetworkError(error)) {
-        // Backend não disponível para sincronização
-      } else {
-        // Error syncing user with backend
+  const signup = useCallback(
+    async (email: string, password: string, referralCode?: string) => {
+      if (isMaintenanceMode()) {
+        throw new Error('O aplicativo está em manutenção. Por favor, tente novamente mais tarde.');
       }
-    }
-    return result;
-  }, [syncAuth]);
-
-  const loginWithGoogle = useCallback(async (referralCode?: string) => {
-    if (isMaintenanceMode()) {
-      throw new Error('O aplicativo está em manutenção. Por favor, tente novamente mais tarde.');
-    }
-    const provider = new GoogleAuthProvider();
-    const result = await signInWithPopup(auth, provider);
-    analyticsHelpers.logLogin('google');
-    // Sincronizar com backend após login e processar referral code se fornecido
-    try {
-      await syncAuth.mutateAsync(referralCode);
-    } catch (error) {
-      // Log apenas como warning se for erro de rede (backend pode estar offline)
-      if (isNetworkError(error)) {
-        // Backend não disponível para sincronização
-      } else {
-        // Error syncing user with backend
+      if (authModeRef.current === 'local') {
+        const user = await localRegister(email, password);
+        setCurrentUser(user);
+        rememberHousehold(user);
+        analyticsHelpers.logSignup('email');
+        if (referralCode) await syncQuietly(referralCode);
+        return { user };
       }
-    }
-    return result;
-  }, [syncAuth]);
+      const [{ createUserWithEmailAndPassword, sendEmailVerification }, auth] =
+        await Promise.all([import('firebase/auth'), getFirebaseAuth()]);
+      const result = await createUserWithEmailAndPassword(auth, email, password);
+      await sendEmailVerification(result.user);
+      analyticsHelpers.logSignup('email');
+      await syncQuietly(referralCode);
+      return { user: toAppUser(result.user) };
+    },
+    [rememberHousehold, syncQuietly]
+  );
 
-  // Same Firebase provider as the iOS app ("apple.com"), so the account is the same everywhere.
-  const loginWithApple = useCallback(async (referralCode?: string) => {
-    if (isMaintenanceMode()) {
-      throw new Error('O aplicativo está em manutenção. Por favor, tente novamente mais tarde.');
-    }
-    const provider = new OAuthProvider('apple.com');
-    provider.addScope('email');
-    provider.addScope('name');
-    provider.setCustomParameters({ locale: document.documentElement.lang || 'pt_BR' });
-    const result = await signInWithPopup(auth, provider);
-    analyticsHelpers.logLogin('apple');
-    try {
-      await syncAuth.mutateAsync(referralCode);
-    } catch (error) {
-      // Backend indisponível: o login no Firebase vale mesmo assim, igual ao Google.
-    }
-    return result;
-  }, [syncAuth]);
+  const login = useCallback(
+    async (email: string, password: string) => {
+      if (isMaintenanceMode()) {
+        throw new Error('O aplicativo está em manutenção. Por favor, tente novamente mais tarde.');
+      }
+      if (authModeRef.current === 'local') {
+        const user = await localLogin(email, password);
+        setCurrentUser(user);
+        rememberHousehold(user);
+        analyticsHelpers.logLogin('email');
+        return { user };
+      }
+      const [{ signInWithEmailAndPassword }, auth] = await Promise.all([
+        import('firebase/auth'),
+        getFirebaseAuth(),
+      ]);
+      const result = await signInWithEmailAndPassword(auth, email, password);
+      analyticsHelpers.logLogin('email');
+      await syncQuietly(undefined);
+      return { user: toAppUser(result.user) };
+    },
+    [rememberHousehold, syncQuietly]
+  );
+
+  const loginWithGoogle = useCallback(
+    async (referralCode?: string) => {
+      if (isMaintenanceMode()) {
+        throw new Error('O aplicativo está em manutenção. Por favor, tente novamente mais tarde.');
+      }
+      if (authModeRef.current === 'local') {
+        throw new Error('Login com Google não está disponível no modo local.');
+      }
+      const [{ GoogleAuthProvider, signInWithPopup }, auth] = await Promise.all([
+        import('firebase/auth'),
+        getFirebaseAuth(),
+      ]);
+      const result = await signInWithPopup(auth, new GoogleAuthProvider());
+      analyticsHelpers.logLogin('google');
+      await syncQuietly(referralCode);
+      return { user: toAppUser(result.user) };
+    },
+    [syncQuietly]
+  );
+
+  const loginWithApple = useCallback(
+    async (referralCode?: string) => {
+      if (isMaintenanceMode()) {
+        throw new Error('O aplicativo está em manutenção. Por favor, tente novamente mais tarde.');
+      }
+      if (authModeRef.current === 'local') {
+        throw new Error('Login com Apple não está disponível no modo local.');
+      }
+      const [{ OAuthProvider, signInWithPopup }, auth] = await Promise.all([
+        import('firebase/auth'),
+        getFirebaseAuth(),
+      ]);
+      const provider = new OAuthProvider('apple.com');
+      provider.addScope('email');
+      provider.addScope('name');
+      provider.setCustomParameters({ locale: document.documentElement.lang || 'pt_BR' });
+      const result = await signInWithPopup(auth, provider);
+      analyticsHelpers.logLogin('apple');
+      await syncQuietly(referralCode);
+      return { user: toAppUser(result.user) };
+    },
+    [syncQuietly]
+  );
 
   const logout = useCallback(async () => {
     analyticsHelpers.logLogout();
-    
-    // Limpar cache do React Query PRIMEIRO (antes de limpar storage)
+    clearLocalSession();
+    setCurrentUser(null);
+
     try {
       queryClient.clear();
       queryClient.removeQueries();
       queryClient.resetQueries();
-    } catch (error) {
-      // Error clearing React Query cache
+    } catch {
+      // ignore cache cleanup errors
     }
-    
-    // Limpar dados específicos do usuário do localStorage
     try {
       clearUserFromLocalStorage();
       clearHouseholdFromLocalStorage();
-    } catch (error) {
-      // Error clearing user data from localStorage
+    } catch {
+      // ignore storage cleanup errors
     }
-    
-    // Limpar todo o localStorage (após limpar dados específicos)
     try {
       localStorage.clear();
-    } catch (error) {
-      // Error clearing localStorage
-    }
-    
-    // Limpar sessionStorage
-    try {
       sessionStorage.clear();
-    } catch (error) {
-      // Error clearing sessionStorage
+    } catch {
+      // ignore storage cleanup errors
     }
-    
-    // Limpar cache do Service Worker (segurança)
-    if ('caches' in window) {
-      try {
+    try {
+      if ('caches' in window) {
         const cacheNames = await caches.keys();
-        await Promise.all(
-          cacheNames.map(cacheName => caches.delete(cacheName))
-        );
-      } catch (error) {
-        // Error clearing cache
+        await Promise.all(cacheNames.map((cacheName) => caches.delete(cacheName)));
+      }
+    } catch {
+      // ignore cache cleanup errors
+    }
+
+    if (authModeRef.current === 'firebase') {
+      try {
+        const [{ signOut }, auth] = await Promise.all([
+          import('firebase/auth'),
+          getFirebaseAuth(),
+        ]);
+        await signOut(auth);
+      } catch {
+        // already signed out / Firebase unavailable
       }
     }
-    
-    // Fazer logout do Firebase
-    await signOut(auth);
-    
-    // Forçar limpeza adicional do React Query após logout
-    // Isso garante que nenhum dado fique em cache
+
     try {
       queryClient.clear();
       queryClient.cancelQueries();
-    } catch (error) {
-      // Error clearing React Query cache after logout
+    } catch {
+      // ignore cache cleanup errors
     }
+  }, []);
+
+  // A 401 from the API clears the local session (see utils/api.ts).
+  useEffect(() => {
+    const onExpired = () => setCurrentUser(null);
+    window.addEventListener(AUTH_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, onExpired);
   }, []);
 
   useEffect(() => {
     let isMounted = true;
-    let syncInProgress = false;
+    let unsubscribe: (() => void) | undefined;
+    let syncTimeout: ReturnType<typeof setTimeout> | null = null;
     let lastSyncedUid: string | null = null;
-    let syncTimeout: NodeJS.Timeout | null = null;
-    
-    const unsubscribe = onAuthStateChanged(auth, async (user: User | null) => {
-      if (!isMounted) return;
-      
-      // Limpar timeout anterior se existir
-      if (syncTimeout) {
-        clearTimeout(syncTimeout);
-        syncTimeout = null;
+    let syncInProgress = false;
+
+    const initLocal = async () => {
+      const stored = getStoredLocalUser();
+      if (stored) {
+        setCurrentUser(stored);
+        rememberHousehold(stored);
       }
-      
-      setCurrentUser(user);
-      
-      if (user) {
-        // Só sincronizar se o UID mudou ou se ainda não sincronizamos
-        const shouldSync = user.uid !== lastSyncedUid && !syncInProgress;
-        
-        if (shouldSync) {
-          syncInProgress = true;
-          lastSyncedUid = user.uid;
-          
-          // Usar timeout para evitar múltiplas chamadas rápidas
-          syncTimeout = setTimeout(async () => {
-            if (!isMounted || user.uid !== lastSyncedUid) {
-              syncInProgress = false;
-              return;
-            }
-            
-            try {
-              // Pequeno delay adicional para garantir que o token do Firebase esteja pronto
-              await new Promise(resolve => setTimeout(resolve, 200));
-              if (isMounted && user.uid === lastSyncedUid) {
-                await syncAuthRef.current.mutateAsync(undefined);
-              }
-            } catch (error) {
-              // Log apenas como warning se for erro de rede (backend pode estar offline)
-              // Não resetar lastSyncedUid para erros de rede, permitindo retry automático
-              if (isNetworkError(error)) {
-                // Backend não disponível para sincronização
-                // Resetar flag apenas para permitir nova tentativa após delay maior
-                if (user.uid === lastSyncedUid) {
-                  lastSyncedUid = null;
-                }
-              } else {
-                // Error syncing user with backend
-                // Resetar flag em caso de erro para permitir nova tentativa após delay
-                if (user.uid === lastSyncedUid) {
-                  lastSyncedUid = null;
-                }
-              }
-            } finally {
-              if (user.uid === lastSyncedUid) {
-                syncInProgress = false;
-              }
-            }
-          }, 500); // Delay de 500ms para evitar múltiplas chamadas
-        }
-      } else {
-        // Resetar quando usuário faz logout
-        lastSyncedUid = null;
-        syncInProgress = false;
+      setLoading(false);
+      if (!stored) return;
+      try {
+        const fresh = await fetchLocalMe();
+        if (!isMounted) return;
+        setCurrentUser(fresh);
+        if (fresh) rememberHousehold(fresh);
+      } catch {
+        // Offline/backend down: keep the stored session until the token expires.
+      }
+    };
+
+    const initFirebase = async () => {
+      const [{ onAuthStateChanged }, auth] = await Promise.all([
+        import('firebase/auth'),
+        getFirebaseAuth(),
+      ]);
+      if (!isMounted) return;
+      unsubscribe = onAuthStateChanged(auth, (user: User | null) => {
+        if (!isMounted) return;
         if (syncTimeout) {
           clearTimeout(syncTimeout);
           syncTimeout = null;
         }
-      }
-      
-      if (isMounted) {
+        setCurrentUser(user ? toAppUser(user) : null);
+
+        if (user) {
+          const shouldSync = user.uid !== lastSyncedUid && !syncInProgress;
+          if (shouldSync) {
+            syncInProgress = true;
+            lastSyncedUid = user.uid;
+            syncTimeout = setTimeout(async () => {
+              if (!isMounted || user.uid !== lastSyncedUid) {
+                syncInProgress = false;
+                return;
+              }
+              try {
+                await new Promise((resolve) => setTimeout(resolve, 200));
+                if (isMounted && user.uid === lastSyncedUid) {
+                  await syncAuthRef.current.mutateAsync(undefined);
+                }
+              } catch {
+                if (user.uid === lastSyncedUid) lastSyncedUid = null;
+              } finally {
+                if (user.uid === lastSyncedUid) syncInProgress = false;
+              }
+            }, 500);
+          }
+        } else {
+          lastSyncedUid = null;
+          syncInProgress = false;
+        }
         setLoading(false);
+      });
+    };
+
+    void (async () => {
+      const config = await fetchAuthConfig();
+      if (!isMounted) return;
+      authModeRef.current = config.authMode;
+      setAuthMode(config.authMode);
+      setRegistrationAllowed(config.registrationAllowed);
+      setRequiresEmailVerification(config.requiresEmailVerification);
+      try {
+        if (config.authMode === 'local') {
+          await initLocal();
+        } else {
+          await initFirebase();
+        }
+      } catch {
+        if (isMounted) setLoading(false);
       }
-    });
+    })();
 
     return () => {
       isMounted = false;
-      if (syncTimeout) {
-        clearTimeout(syncTimeout);
-      }
-      unsubscribe();
+      if (syncTimeout) clearTimeout(syncTimeout);
+      unsubscribe?.();
     };
-  }, []); // Remover syncAuth da dependência para evitar loops
+  }, [rememberHousehold]);
 
-  const value: AuthContextType = useMemo(() => ({
-    currentUser,
-    signup,
-    login,
-    loginWithGoogle,
-    loginWithApple,
-    logout,
-  }), [currentUser, signup, login, loginWithGoogle, loginWithApple, logout]);
+  const value: AuthContextType = useMemo(
+    () => ({
+      currentUser,
+      authMode,
+      registrationAllowed,
+      requiresEmailVerification,
+      signup,
+      login,
+      loginWithGoogle,
+      loginWithApple,
+      logout,
+    }),
+    [
+      currentUser,
+      authMode,
+      registrationAllowed,
+      requiresEmailVerification,
+      signup,
+      login,
+      loginWithGoogle,
+      loginWithApple,
+      logout,
+    ]
+  );
 
   return (
     <AuthContext.Provider value={value}>
@@ -284,4 +350,3 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     </AuthContext.Provider>
   );
 };
-
