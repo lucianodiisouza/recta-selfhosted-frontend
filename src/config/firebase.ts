@@ -1,17 +1,17 @@
-import type { FirebaseApp } from 'firebase/app';
-import type { Auth } from 'firebase/auth';
-import type { Analytics } from 'firebase/analytics';
+import { initializeApp, FirebaseApp } from 'firebase/app';
+import { getAuth, Auth } from 'firebase/auth';
+import { getAnalytics, Analytics, isSupported } from 'firebase/analytics';
 
-/**
- * Lazy Firebase initialization.
- *
- * Nothing is initialized at import time: a self-hosted build without any
- * VITE_FIREBASE_* variables (local auth mode) must load without touching
- * Firebase. Callers in Firebase mode await getFirebaseAuth() /
- * getFirebaseAnalytics(), which dynamically import and initialize on first use.
- */
+interface FirebaseConfig {
+  apiKey: string;
+  authDomain: string;
+  projectId: string;
+  storageBucket: string;
+  messagingSenderId: string;
+  appId: string;
+}
 
-const firebaseConfig = {
+const firebaseConfig: FirebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
@@ -20,62 +20,26 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-export const isFirebaseConfigured = Boolean(
-  firebaseConfig.apiKey &&
-    firebaseConfig.authDomain &&
-    firebaseConfig.projectId &&
-    firebaseConfig.appId
-);
+const app: FirebaseApp = initializeApp(firebaseConfig);
+export const auth: Auth = getAuth(app);
 
-let appPromise: Promise<FirebaseApp> | null = null;
-let authPromise: Promise<Auth> | null = null;
-let analyticsPromise: Promise<Analytics | null> | null = null;
+// Helper para verificar se está em localhost
+const isLocalhost = () => {
+  if (typeof window === 'undefined') return false;
+  return window.location.hostname === 'localhost' || 
+         window.location.hostname === '127.0.0.1' ||
+         window.location.hostname === '[::1]';
+};
 
-async function getFirebaseApp(): Promise<FirebaseApp> {
-  if (!isFirebaseConfigured) {
-    throw new Error('Firebase is not configured (missing VITE_FIREBASE_* variables).');
-  }
-  if (!appPromise) {
-    appPromise = import('firebase/app').then(({ initializeApp }) =>
-      initializeApp(firebaseConfig)
-    );
-  }
-  return appPromise;
+// Inicializar Analytics apenas no cliente e se não estiver em localhost
+let analytics: Analytics | null = null;
+if (typeof window !== 'undefined' && !isLocalhost()) {
+  isSupported().then((supported) => {
+    if (supported) {
+      analytics = getAnalytics(app);
+    }
+  });
 }
 
-export async function getFirebaseAuth(): Promise<Auth> {
-  if (!authPromise) {
-    authPromise = (async () => {
-      const [{ getAuth }, app] = await Promise.all([
-        import('firebase/auth'),
-        getFirebaseApp(),
-      ]);
-      return getAuth(app);
-    })();
-  }
-  return authPromise;
-}
+export { analytics };
 
-const isLocalhost = (): boolean =>
-  typeof window !== 'undefined' &&
-  ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
-
-export async function getFirebaseAnalytics(): Promise<Analytics | null> {
-  if (!isFirebaseConfigured || typeof window === 'undefined' || isLocalhost()) {
-    return null;
-  }
-  if (!analyticsPromise) {
-    analyticsPromise = (async () => {
-      try {
-        const [{ getAnalytics, isSupported }, app] = await Promise.all([
-          import('firebase/analytics'),
-          getFirebaseApp(),
-        ]);
-        return (await isSupported()) ? getAnalytics(app) : null;
-      } catch {
-        return null;
-      }
-    })();
-  }
-  return analyticsPromise;
-}
