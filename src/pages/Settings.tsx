@@ -67,15 +67,18 @@ import {
 } from "../hooks/api/useCategories";
 import { CategoryType } from "../lib/enums";
 import { FEEDBACK_BOARD_URL } from "../constants/links";
-import { getFirebaseAuth } from "../config/firebase";
-import { clearLocalSession } from "../utils/authSession";
+import {
+  deleteUser,
+  GoogleAuthProvider,
+  reauthenticateWithPopup,
+} from "firebase/auth";
 
 const SettingsPage = () => {
   const { baseCurrency, setBaseCurrency, getCurrencyInfo } = useCurrency();
   const { locale, setLocale, t } = useI18n();
   const { theme, toggleTheme } = useTheme();
   const { success, error: showError } = useToastContext();
-  const { currentUser, authMode, logout } = useAuth();
+  const { currentUser } = useAuth();
   const { referralCount, getInviteLink } = useReferral();
   const { install, isInstalled, canInstall } = usePWAInstall();
   const [linkCopied, setLinkCopied] = useState(false);
@@ -275,42 +278,30 @@ const SettingsPage = () => {
       }
 
       try {
+        // 1. Reautenticar o usuário antes de deletar (requisito do Firebase)
+        // Verificar se o usuário fez login com Google
         const isGoogleUser =
           currentUser.providerData?.some(
             (provider) => provider.providerId === "google.com"
           ) ?? false;
 
-        if (authMode === "local") {
-          // Local auth: the backend account is the only account. Delete it,
-          // drop the stored JWT and go back to /login.
-          await deleteUserAccount.mutateAsync();
-          clearLocalSession();
-          await logout();
-          window.location.href = "/login";
-          return;
-        }
-
-        const [{ deleteUser, GoogleAuthProvider, reauthenticateWithPopup }, auth] =
-          await Promise.all([import("firebase/auth"), getFirebaseAuth()]);
-        const firebaseUser = auth.currentUser;
-        if (!firebaseUser) {
-          showError("Usuário não está autenticado");
-          return;
-        }
-
-        // 1. Reautenticar o usuário antes de deletar (requisito do Firebase)
         if (isGoogleUser) {
+          // Para usuários Google, fazer reautenticação com Google
           const provider = new GoogleAuthProvider();
-          await reauthenticateWithPopup(firebaseUser, provider);
+          await reauthenticateWithPopup(currentUser, provider);
         }
+        // Para usuários com email/senha, tentar deletar diretamente
+        // O Firebase pode exigir reautenticação, mas vamos tentar primeiro
 
         // 2. Deletar conta no backend primeiro
         await deleteUserAccount.mutateAsync();
 
         // 3. Depois deletar conta no Firebase Auth
+        // Tentar deletar - se exigir reautenticação, o erro será capturado abaixo
         try {
-          await deleteUser(firebaseUser);
+          await deleteUser(currentUser);
         } catch (deleteError: any) {
+          // Se o Firebase exigir reautenticação recente para email/senha
           if (
             deleteError.code === "auth/requires-recent-login" &&
             !isGoogleUser
@@ -321,7 +312,7 @@ const SettingsPage = () => {
             );
             return;
           }
-          throw deleteError;
+          throw deleteError; // Re-lançar outros erros
         }
 
         // 4. Limpar cache do Service Worker
@@ -370,7 +361,7 @@ const SettingsPage = () => {
         }
       }
     },
-    [currentUser, authMode, logout, deleteUserAccount, showError, t.cancel, t.emailDoesNotMatch, t.requiresRecentLogin]
+    [currentUser, deleteUserAccount, showError, t.cancel, t.emailDoesNotMatch, t.requiresRecentLogin]
   );
 
   const handleResetRectaAccount = useCallback(
