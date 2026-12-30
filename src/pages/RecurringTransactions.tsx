@@ -196,9 +196,7 @@ const RecurringTransactions = () => {
         amount: data.amount,
         type: data.type,
         category: data.category,
-        frequency: (typeof data.frequency === 'string' 
-          ? data.frequency 
-          : (data.frequency as unknown as string).toLowerCase()) as 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'yearly',
+        frequency: String(data.frequency).toLowerCase() as 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'yearly',
         startDate: data.startDate,
         endDate: data.endDate,
         nextDueDate: data.nextDueDate,
@@ -530,11 +528,11 @@ const RecurringTransactions = () => {
                       value={field.value || ''}
                       onValueChange={field.onChange}
                       options={[
-                        { value: 'daily', label: t.daily },
-                        { value: 'weekly', label: t.weekly },
-                        { value: 'biweekly', label: t.biweekly },
-                        { value: 'monthly', label: t.monthly },
-                        { value: 'yearly', label: t.yearly },
+                        { value: RecurrenceFrequency.DAILY, label: t.daily },
+                        { value: RecurrenceFrequency.WEEKLY, label: t.weekly },
+                        { value: RecurrenceFrequency.BIWEEKLY, label: t.biweekly },
+                        { value: RecurrenceFrequency.MONTHLY, label: t.monthly },
+                        { value: RecurrenceFrequency.YEARLY, label: t.yearly },
                       ]}
                       placeholder={t.selectFrequency}
                     />
