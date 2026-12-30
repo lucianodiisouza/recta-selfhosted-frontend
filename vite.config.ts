@@ -19,7 +19,10 @@ const serviceWorkerVersionPlugin = () => {
         // Substituir qualquer versão (v1, v2, etc) pela versão atual do app
         swContent = swContent.replace(
           /const CACHE_NAME = ['"]recta-[^'"]+['"];?/,
-          `const CACHE_NAME = 'recta-${APP_VERSION}';`
+          // The -static-v3 suffix forces a cache-name change on upgrade so
+          // activate() purges caches written by the old denylist worker
+          // (which could contain authenticated API responses).
+          `const CACHE_NAME = 'recta-${APP_VERSION}-static-v3';`
         )
         writeFileSync(swDistPath, swContent, 'utf-8')
       } catch (error) {

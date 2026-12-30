@@ -1,167 +1,142 @@
-const CACHE_NAME = 'recta-v2';
-const urlsToCache = [
-  '/',
-  '/index.html'
-];
+// Recta service worker: cache ONLY the static app shell.
+//
+// Security invariant: authenticated/API traffic is never intercepted and
+// never written to Cache Storage. The previous worker denylisted a few
+// '/app/...' paths while the real API lives under '<scope>api/...' (or
+// '/api/...' at the origin root), so authenticated GET responses fell
+// through to the network-first branch and were cached on disk.
+//
+// Strategy is an allowlist instead:
+//   - requests with an Authorization header: untouched (network only)
+//   - API paths (scope-relative or origin-root): untouched
+//   - cross-origin / non-GET: untouched
+//   - same-origin static assets inside the SW scope: cache-first
+//   - navigations inside the scope: network-first, shell fallback offline
+//   - everything else: untouched (network only, never cached)
+const CACHE_NAME = 'recta-v3';
+const SCOPE_URL = new URL(self.registration.scope);
+const SCOPE_PATH = SCOPE_URL.pathname.endsWith('/')
+  ? SCOPE_URL.pathname
+  : `${SCOPE_URL.pathname}/`;
+const INDEX_URL = new URL('index.html', SCOPE_URL).href;
+const STATIC_ASSET_RE = /\.(?:js|css|png|jpe?g|gif|svg|ico|webp|avif|woff2?|ttf|eot|webmanifest)$/i;
 
-// Endpoints sensíveis que NÃO devem ser cacheados
-const SENSITIVE_ENDPOINTS = [
-  '/app/transactions',
-  '/app/accounts',
-  '/app/budgets',
-  '/app/goals',
-  '/app/recurring',
-  '/app/credit-cards',
-  '/app/reports',
-  '/app/settings',
-  // Firestore endpoints
-  'firestore.googleapis.com',
-  'firebaseio.com',
-  // Firebase Auth endpoints
-  'identitytoolkit.googleapis.com',
-  'securetoken.googleapis.com',
-];
+const isApiPath = (pathname) =>
+  pathname === '/api' ||
+  pathname.startsWith('/api/') ||
+  pathname === `${SCOPE_PATH}api` ||
+  pathname.startsWith(`${SCOPE_PATH}api/`);
 
-// Verificar se a URL contém endpoints sensíveis
-const isSensitiveEndpoint = (url) => {
-  return SENSITIVE_ENDPOINTS.some(endpoint => url.includes(endpoint));
+const hasAuthorization = (request) => {
+  try {
+    return Boolean(request.headers && request.headers.get('authorization'));
+  } catch {
+    return true; // fail closed: treat unreadable headers as authenticated
+  }
 };
 
-// Verificar se é um asset estático (pode ser cacheado com segurança)
-const isStaticAsset = (url) => {
-  return /\.(js|css|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot)$/i.test(url) ||
-         url.includes('/assets/') ||
-         url.endsWith('/index.html');
-};
+const isCacheableStaticAsset = (request, url) =>
+  url.origin === self.location.origin &&
+  url.pathname.startsWith(SCOPE_PATH) &&
+  !isApiPath(url.pathname) &&
+  STATIC_ASSET_RE.test(url.pathname) &&
+  !hasAuthorization(request);
 
-// Install event - cache resources
+const isCacheableResponse = (response) =>
+  response &&
+  response.status === 200 &&
+  response.type === 'basic' &&
+  !response.headers.get('set-cookie');
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => {
-        return cache.addAll(urlsToCache).catch((error) => {
-          console.log('Cache addAll failed:', error);
-        });
-      })
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.add(INDEX_URL))
+      .catch(() => undefined)
   );
-  // Force the waiting service worker to become the active service worker
   self.skipWaiting();
 });
 
-// Activate event - clean old caches
+// Activate: drop every cache from older workers. This is what purges API
+// responses cached by the previous denylist worker after an upgrade.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME) {
-            return caches.delete(cacheName);
-          }
-        })
-      );
-    })
+    caches
+      .keys()
+      .then((names) =>
+        Promise.all(
+          names.filter((name) => name !== CACHE_NAME).map((name) => caches.delete(name))
+        )
+      )
+      .then(() => self.clients.claim())
   );
-  // Claim clients immediately
-  return self.clients.claim();
 });
 
-// Fetch event - serve from cache, fallback to network
+// The page clears Cache Storage itself on logout/401; this message lets it
+// also ask the worker (e.g. from another tab) to drop everything.
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'CLEAR_CACHES') {
+    event.waitUntil(
+      caches.keys().then((names) => Promise.all(names.map((name) => caches.delete(name))))
+    );
+  }
+});
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
+  if (request.method !== 'GET') return;
 
-  // Skip non-GET requests
-  if (request.method !== 'GET') {
+  let url;
+  try {
+    url = new URL(request.url);
+  } catch {
     return;
   }
 
-  // Skip cross-origin requests
-  if (!request.url.startsWith(self.location.origin)) {
-    return;
-  }
+  // Never intercept authenticated or API traffic: no respondWith means the
+  // browser goes straight to the network and nothing is cached.
+  if (hasAuthorization(request) || isApiPath(url.pathname)) return;
+  if (url.origin !== self.location.origin) return;
 
-  // SEGURANÇA: Não cachear endpoints sensíveis - sempre buscar da rede
-  if (isSensitiveEndpoint(request.url)) {
+  if (request.mode === 'navigate' && url.pathname.startsWith(SCOPE_PATH)) {
     event.respondWith(
-      fetch(request).catch(() => {
-        // Se offline e for endpoint sensível, não retornar cache antigo
-        // Retornar erro ou página offline genérica
-        return new Response('Offline - Conecte-se à internet para ver seus dados', {
-          status: 503,
-          statusText: 'Service Unavailable',
-          headers: { 'Content-Type': 'text/plain' }
-        });
-      })
-    );
-    return;
-  }
-
-  // Para assets estáticos, usar estratégia Cache First
-  if (isStaticAsset(request.url)) {
-    event.respondWith(
-      caches.match(request)
+      fetch(request)
         .then((response) => {
-          // Return cached version or fetch from network
-          return response || fetch(request).then((response) => {
-            // Don't cache non-successful responses
-            if (!response || response.status !== 200 || response.type !== 'basic') {
-              return response;
-            }
-
-            // Clone the response
-            const responseToCache = response.clone();
-
-            caches.open(CACHE_NAME)
-              .then((cache) => {
-                cache.put(request, responseToCache);
-              });
-
-            return response;
-          });
+          if (
+            isCacheableResponse(response) &&
+            (response.headers.get('content-type') || '').includes('text/html')
+          ) {
+            const copy = response.clone();
+            caches
+              .open(CACHE_NAME)
+              .then((cache) => cache.put(INDEX_URL, copy))
+              .catch(() => undefined);
+          }
+          return response;
         })
-        .catch(() => {
-          // If both cache and network fail, return offline page if available
-          return caches.match('/index.html');
-        })
+        .catch(() => caches.match(INDEX_URL))
     );
     return;
   }
 
-  // Para outras requisições (HTML, etc), usar estratégia Network First
-  // Network First garante que dados dinâmicos sempre sejam atualizados
-  event.respondWith(
-    fetch(request, {
-      // Adicionar cache: 'no-store' para garantir que sempre busque da rede primeiro
-      cache: 'no-store'
-    })
-      .then((response) => {
-        // Don't cache non-successful responses
-        if (!response || response.status !== 200 || response.type !== 'basic') {
-          return response;
-        }
-
-        // Clone the response para cachear em background
-        const responseToCache = response.clone();
-
-        // Atualizar cache em background (não bloqueia a resposta)
-        caches.open(CACHE_NAME)
-          .then((cache) => {
-            cache.put(request, responseToCache).catch(() => {
-              // Ignorar erros de cache silenciosamente
-            });
+  if (isCacheableStaticAsset(request, url)) {
+    event.respondWith(
+      caches.match(request).then(
+        (cached) =>
+          cached ||
+          fetch(request).then((response) => {
+            if (isCacheableResponse(response)) {
+              const copy = response.clone();
+              caches
+                .open(CACHE_NAME)
+                .then((cache) => cache.put(request, copy))
+                .catch(() => undefined);
+            }
+            return response;
           })
-          .catch(() => {
-            // Ignorar erros de cache silenciosamente
-          });
-
-        return response;
-      })
-      .catch(() => {
-        // Se a rede falhar, tentar usar cache como fallback
-        return caches.match(request).then((response) => {
-          // Se cache também falhar, retornar página offline
-          return response || caches.match('/index.html');
-        });
-      })
-  );
+      )
+    );
+  }
+  // Everything else: untouched, network only, never cached.
 });
-
