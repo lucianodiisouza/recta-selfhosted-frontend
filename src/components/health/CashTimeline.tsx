@@ -83,7 +83,10 @@ export const CashTimeline = ({ health }: { health: FinancialHealth }) => {
             <ReferenceLine y={0} stroke="#E5484D" strokeDasharray="4 4" />
             <Tooltip
               formatter={(v: number) => formatCurrency(v, baseCurrency)}
-              contentStyle={{ borderRadius: 12, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+              contentStyle={{ borderRadius: 12, border: '1px solid rgba(255,255,255,0.14)', backgroundColor: '#17171f', color: '#f5f5f7', boxShadow: '0 8px 24px rgba(0,0,0,0.35)' }}
+              labelStyle={{ color: '#f5f5f7', fontWeight: 600 }}
+              itemStyle={{ color: '#f5f5f7' }}
+              cursor={{ stroke: 'rgba(255,255,255,0.35)' }}
             />
             <Area type="stepAfter" dataKey="balance" stroke="url(#healthStroke)" strokeWidth={2.5} fill="url(#healthFill)" name={tr('balanceToday')} />
           </AreaChart>
