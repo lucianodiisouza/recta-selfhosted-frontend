@@ -28,9 +28,7 @@ const Login = () => {
   const [error, setError] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
-  const { login, signup, loginWithGoogle, loginWithApple, authMode, registrationAllowed } = useAuth();
-  const isLocalAuth = authMode === 'local';
-  const canSignup = !isLocalAuth || registrationAllowed;
+  const { login, signup, loginWithGoogle, loginWithApple } = useAuth();
   const { loginSchema } = createSchemas(t);
 
   const isObviousFakeEmail = (email: string) => {
@@ -41,11 +39,6 @@ const Login = () => {
 
   // Get referral code from URL
   const referralCode = searchParams.get('ref') || undefined;
-
-  // Closed registration (local mode): signup is not offered at all.
-  useEffect(() => {
-    if (!canSignup && !isLogin) setIsLogin(true);
-  }, [canSignup, isLogin]);
 
   // Sync state with URL changes
   useEffect(() => {
@@ -172,7 +165,7 @@ const Login = () => {
             {isLogin ? t.loginTitle : t.signupTitle}
           </h2>
           <p className="mt-2 text-sm text-content-secondary">
-            {isLogin && !canSignup ? null : isLogin ? (
+            {isLogin ? (
               <>
                 {t.loginOr}{' '}
                 <button
@@ -202,8 +195,7 @@ const Login = () => {
             </div>
           )}
 
-          {/* Social login: Apple first, then Google (Firebase mode only) */}
-          {!isLocalAuth && (
+          {/* Social login: Apple first, then Google */}
           <div className="space-y-3">
             {APPLE_SIGNIN_ENABLED && (
             <button
@@ -245,10 +237,8 @@ const Login = () => {
               <span className="ms-2">{t.continueWithGoogle}</span>
             </button>
           </div>
-          )}
 
           {/* Email/Password Form */}
-          {!isLocalAuth && (
           <div className="relative">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-line" />
@@ -259,7 +249,6 @@ const Login = () => {
               </span>
             </div>
           </div>
-          )}
 
           <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
             <div className="space-y-3">
