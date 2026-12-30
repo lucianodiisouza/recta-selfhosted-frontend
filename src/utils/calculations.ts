@@ -471,17 +471,27 @@ export const getPendingTransactions = (transactions: Transaction[] | undefined):
 };
 
 // Transações futuras (por data, independente de pagamento)
-export const getFutureTransactions = (transactions: Transaction[] | undefined): Transaction[] => {
+/**
+ * Future transactions inside the next `days` days (default 30, the projected-balance
+ * widget window). Without the upper bound the widget summed every future entry ever
+ * registered, including salaries a year ahead.
+ */
+export const getFutureTransactions = (
+  transactions: Transaction[] | undefined,
+  days = 30,
+  today = new Date()
+): Transaction[] => {
   if (!transactions || !Array.isArray(transactions)) {
     return [];
   }
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  
+  const start = new Date(today);
+  start.setHours(0, 0, 0, 0);
+  const end = addDays(start, days);
+
   return transactions.filter(t => {
     const transactionDate = new Date(t.date);
     transactionDate.setHours(0, 0, 0, 0);
-    return isAfter(transactionDate, today);
+    return isAfter(transactionDate, start) && !isAfter(transactionDate, end);
   });
 };
 
