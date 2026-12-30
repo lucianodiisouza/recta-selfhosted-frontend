@@ -5,6 +5,10 @@ import { resolve } from 'path'
 import { applyMetaToHtml, JOIN_META, STATIC_PAGE_META } from './src/seo/pageMeta'
 
 const packageJson = JSON.parse(readFileSync('./package.json', 'utf-8'))
+// Subpath deploys (e.g. a reverse proxy mounting the app at /recta/) set
+// VITE_BASE=/recta/. Normalize so assets, router basename and SW scope agree.
+const rawBase = process.env.VITE_BASE || '/'
+const BASE = `/${rawBase.replace(/^\/+|\/+$/g, '')}${rawBase === '/' ? '' : '/'}`
 const APP_VERSION = packageJson.version
 
 // Plugin para injetar versão no Service Worker durante o build
@@ -47,6 +51,7 @@ const staticPageMetaPlugin = () => {
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  base: BASE,
   plugins: [react(), serviceWorkerVersionPlugin(), staticPageMetaPlugin()],
   define: {
     'import.meta.env.VITE_APP_VERSION': JSON.stringify(packageJson.version),

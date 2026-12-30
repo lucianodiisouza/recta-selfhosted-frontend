@@ -15,7 +15,7 @@ This project is maintained by [PrimoDev](https://www.oprimo.dev).
 - **React 18** + **TypeScript**
 - **Vite** – build
 - **Tailwind CSS** – styling
-- **Firebase** – auth (Google, email), or local JWT auth against a self-hosted backend
+- **Firebase** – auth (Google, email)
 - **React Query** – server state
 - **Recharts** – charts
 
@@ -28,11 +28,42 @@ You can serve the built frontend from any static host. Build with `npm run build
 - **[Cloudflare Pages](https://pages.cloudflare.com)** – free tier, global CDN
 - **Any static host** – upload the `dist/` folder; ensure API URL is set at build time
 
-The auth mode is decided by the backend: the app calls `GET /auth/config` and
-uses local email/password JWT auth when it reports `authMode: 'local'`
-(including hiding signup when it reports `registrationAllowed: false`), or
-Firebase otherwise. In Firebase mode, use the same Firebase project as your
-backend and restrict allowed domains in the Firebase Console.
+Use the same Firebase project as your backend and restrict allowed domains in the Firebase Console.
+
+### Docker (self-hosted)
+
+The `Dockerfile` builds the app with Node 22 and serves `dist/` from an
+unprivileged Nginx on port **8080**. The bundled `nginx.conf` also proxies
+`/api/` to `http://recta-backend:3000/` on the internal Docker network
+(stripping the `/api` prefix), so the browser only talks to one origin and
+the backend needs no public port or CORS entry for this frontend. Put your
+own reverse proxy with HTTPS in front of the container.
+
+```bash
+docker build -t recta-frontend \
+  --build-arg VITE_FIREBASE_API_KEY=... \
+  --build-arg VITE_FIREBASE_AUTH_DOMAIN=... \
+  --build-arg VITE_FIREBASE_PROJECT_ID=... \
+  --build-arg VITE_FIREBASE_STORAGE_BUCKET=... \
+  --build-arg VITE_FIREBASE_MESSAGING_SENDER_ID=... \
+  --build-arg VITE_FIREBASE_APP_ID=... \
+  .
+docker run --rm -p 8080:8080 recta-frontend
+```
+
+Then open `http://localhost:8080`. Without a reachable `recta-backend`
+service the page loads but API calls fail; in a Compose stack, name the
+backend service `recta-backend` and put both services on the same network.
+
+Build-time variables (`VITE_*` values are embedded by Vite, so changing
+them means rebuilding the image):
+
+| Build arg | Default | Description |
+|----------|---------|-------------|
+| `VITE_API_BASE_URL` | `/api` | API base the browser calls. Keep `/api` for the bundled proxy, or pass a full backend URL for a split deployment |
+| `VITE_BASE` | `/` | Base path when serving behind a proxy under a subpath, e.g. `/recta/` (then use `VITE_API_BASE_URL=/recta/api`; `nginx.conf` has matching example locations) |
+| `VITE_FIREBASE_*` | _(empty)_ | Firebase web config, same project as the backend |
+| `VITE_SENTRY_DSN`, `VITE_PREMIUM_FOR_ALL_USERS`, `VITE_FLAG_MAINTENANCE` | _(empty)_ | Optional, as in `.env.example` |
 
 ## How to run
 
@@ -40,7 +71,7 @@ backend and restrict allowed domains in the Firebase Console.
 
 - Node.js 20+
 - Recta backend running (e.g. from `recta-public-backend` or your own deploy)
-- Firebase project with Authentication enabled (same project as the backend) — only for Firebase auth mode; a backend running `AUTH_MODE=local` needs no Firebase at all
+- Firebase project with Authentication enabled (same project as the backend)
 
 ### 1. Install dependencies
 
@@ -54,19 +85,18 @@ npm install
 cp .env.example .env
 ```
 
-Edit `.env` with your backend URL and, for Firebase mode, your Firebase config:
+Edit `.env` with your Firebase config and backend URL:
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `VITE_API_BASE_URL` | Yes | Backend URL, e.g. `http://localhost:3000` (build time) |
-| `VITE_AUTH_MODE` | No | Force `local` or `firebase`; default is whatever `GET /auth/config` reports |
-| `VITE_FIREBASE_API_KEY` | Firebase mode | Firebase API key |
-| `VITE_FIREBASE_AUTH_DOMAIN` | Firebase mode | e.g. `your-project.firebaseapp.com` |
-| `VITE_FIREBASE_PROJECT_ID` | Firebase mode | Firebase project ID |
-| `VITE_FIREBASE_STORAGE_BUCKET` | Firebase mode | Storage bucket |
-| `VITE_FIREBASE_MESSAGING_SENDER_ID` | Firebase mode | Sender ID |
-| `VITE_FIREBASE_APP_ID` | Firebase mode | Web app ID |
+| `VITE_FIREBASE_API_KEY` | Yes | Firebase API key |
+| `VITE_FIREBASE_AUTH_DOMAIN` | Yes | e.g. `your-project.firebaseapp.com` |
+| `VITE_FIREBASE_PROJECT_ID` | Yes | Firebase project ID |
+| `VITE_FIREBASE_STORAGE_BUCKET` | Yes | Storage bucket |
+| `VITE_FIREBASE_MESSAGING_SENDER_ID` | Yes | Sender ID |
+| `VITE_FIREBASE_APP_ID` | Yes | Web app ID |
 | `VITE_FIREBASE_MEASUREMENT_ID` | No | Analytics (optional) |
+| `VITE_API_BASE_URL` | Yes | Backend URL, e.g. `http://localhost:3000` |
 | `VITE_SENTRY_DSN` | No | Sentry (optional) |
 | `VITE_FLAG_MAINTENANCE` | No | `true` for maintenance mode |
 | `VITE_PREMIUM_FOR_ALL_USERS` | No | Feature flag (optional) |

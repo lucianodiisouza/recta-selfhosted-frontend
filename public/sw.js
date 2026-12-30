@@ -1,7 +1,8 @@
 const CACHE_NAME = 'recta-v2';
+const SCOPE = self.registration.scope;
 const urlsToCache = [
-  '/',
-  '/index.html'
+  SCOPE,
+  new URL('index.html', SCOPE).href
 ];
 
 // Endpoints sensíveis que NÃO devem ser cacheados
@@ -120,7 +121,7 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => {
           // If both cache and network fail, return offline page if available
-          return caches.match('/index.html');
+          return caches.match(new URL('index.html', SCOPE).href);
         })
     );
     return;
@@ -159,7 +160,7 @@ self.addEventListener('fetch', (event) => {
         // Se a rede falhar, tentar usar cache como fallback
         return caches.match(request).then((response) => {
           // Se cache também falhar, retornar página offline
-          return response || caches.match('/index.html');
+          return response || caches.match(new URL('index.html', SCOPE).href);
         });
       })
   );

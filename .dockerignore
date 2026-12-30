@@ -1,0 +1,15 @@
+.git
+.github
+node_modules
+dist
+dist-ssr
+coverage
+logs
+*.log
+.env
+.env.*
+!.env.example
+.vscode
+.idea
+.DS_Store
+*.local
