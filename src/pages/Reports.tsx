@@ -458,7 +458,8 @@ const Reports = () => {
     // Insight sobre categoria dominante
     if (topCategories.length > 0) {
       const topCategory = topCategories[0];
-      const categoryPercentage = (Math.abs(topCategory.total) / Math.abs(totalExpense || totalIncome)) * 100;
+      const categoryBase = Math.abs(totalExpense || totalIncome);
+      const categoryPercentage = categoryBase ? (Math.abs(topCategory.total) / categoryBase) * 100 : 0;
       if (categoryPercentage > 40) {
         result.push({
           type: 'info',
@@ -933,7 +934,7 @@ const Reports = () => {
               }`}>
                 <bdi dir="ltr">
                   {totalIncome >= historicalAverage.income ? '+' : ''}
-                  {((totalIncome - historicalAverage.income) / historicalAverage.income * 100).toFixed(1)}%
+                  {(historicalAverage.income ? (totalIncome - historicalAverage.income) / historicalAverage.income * 100 : 0).toFixed(1)}%
                 </bdi>{' '}
                 {t.vsAverage}
               </div>
@@ -947,7 +948,7 @@ const Reports = () => {
                 totalExpense <= historicalAverage.expense ? 'text-positive' : 'text-negative'
               }`}>
                 {totalExpense <= historicalAverage.expense ? '-' : '+'}
-                {Math.abs((totalExpense - historicalAverage.expense) / historicalAverage.expense * 100).toFixed(1)}% {t.vsAverage}
+                {Math.abs(historicalAverage.expense ? (totalExpense - historicalAverage.expense) / historicalAverage.expense * 100 : 0).toFixed(1)}% {t.vsAverage}
               </div>
             </div>
             <div className="p-4 rounded-lg bg-surface-sunken">
