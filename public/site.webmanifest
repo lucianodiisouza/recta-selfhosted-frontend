@@ -2,27 +2,27 @@
   "name": "Recta - Gerenciador Financeiro",
   "short_name": "Recta",
   "description": "Controle suas finanças em um só lugar. Gerencie contas, cartões, orçamentos e metas de economia.",
-  "start_url": "/",
+  "start_url": ".",
   "display": "standalone",
   "background_color": "#F6F3EC",
   "theme_color": "#5B3DF5",
   "orientation": "portrait-primary",
-  "scope": "/",
+  "scope": ".",
   "icons": [
     {
-      "src": "/android-chrome-192x192.png",
+      "src": "android-chrome-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/android-chrome-512x512.png",
+      "src": "android-chrome-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/apple-touch-icon.png",
+      "src": "apple-touch-icon.png",
       "sizes": "180x180",
       "type": "image/png"
     }
@@ -34,15 +34,15 @@
       "name": "Dashboard",
       "short_name": "Dashboard",
       "description": "Ver seu dashboard financeiro",
-      "url": "/app",
-      "icons": [{ "src": "/android-chrome-192x192.png", "sizes": "192x192" }]
+      "url": "app",
+      "icons": [{ "src": "android-chrome-192x192.png", "sizes": "192x192" }]
     },
     {
       "name": "Transações",
       "short_name": "Transações",
       "description": "Gerenciar transações",
-      "url": "/app/transactions",
-      "icons": [{ "src": "/android-chrome-192x192.png", "sizes": "192x192" }]
+      "url": "app/transactions",
+      "icons": [{ "src": "android-chrome-192x192.png", "sizes": "192x192" }]
     }
   ]
 }

@@ -63,7 +63,7 @@ export const VerificationModal = () => {
   const handleLogout = async () => {
     try {
       await logout();
-      window.location.href = '/login';
+      window.location.href = `${import.meta.env.BASE_URL}login`;
     } catch (err) {
       // Error logging out
     }

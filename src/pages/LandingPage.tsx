@@ -212,7 +212,7 @@ const LandingPage = () => {
     }
   };
 
-  const heroScreenshot = locale === 'pt-BR' ? '/landing/app-home-pt-BR.webp' : '/landing/app-home-en-US.webp';
+  const heroScreenshot = `${import.meta.env.BASE_URL}landing/${locale === 'pt-BR' ? 'app-home-pt-BR.webp' : 'app-home-en-US.webp'}`;
 
   const primaryCta = currentUser
     ? { to: '/app', label: t.landingGoToApp }
